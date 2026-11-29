@@ -554,50 +554,140 @@ assignments
 \subsection{Wait-Time Prediction}
 \label{subsec:prediction}
 
-The Prediction Service consumes a rolling buffer of up to sixty
-crowd-count samples and updates the wait-time estimates every frame.
-The service rate $\mu = 1/\overline{\text{svc}}$ is supplied by a
-background measurement routine that re-estimates the average service
-time every $T_{\mathrm{svc}} = 300\ \mathrm{s}$ from the MySQL
-transaction log. For completed-transaction timestamps
-$t_1, t_2, \ldots, t_N$, inter-departure gaps in minutes are
+The Prediction Service works out each student's wait, and the clock
+time of their turn, again on every request, from the line as the
+tracker holds it: the order of the waiting numbers, the windows that are
+serving and since when, and the windows a staff member holds. The
+windows counted are those that serve: under automatic calling, every
+open window; under staff calling, the windows a staff member holds and
+any where a student is being served, or one window if none is held. The
+model has four parts, followed by the pace at which the phone counts the
+estimate down.
 
-\begin{equation}
-g_i \;=\; \frac{t_i - t_{i-1}}{60}, \qquad i = 2, \ldots, N.
-\label{eq:gap}
-\end{equation}
+\subsubsection{Shape of service times}
+\label{subsubsec:service-shape}
 
-\noindent Gaps outside $[0.1,\, 15]\ \mathrm{min}$ are discarded.
-The mean retained gap is multiplied by $c$ to correct for parallel
-service, then blended with the previous estimate:
+The 511 transactions of the October 2026 cashier log were timed in whole
+minutes: 191 took one minute, 238 two, 56 three, 12 four, 11 five, 2
+six, and 1 eight. A lognormal distribution, the usual finding for
+service times~\cite{brown2005callcenter}, was fitted to them by maximum
+likelihood, each logged value $v$ being read as an interval from
+$v - 0.5$ to $v + 0.5$ minutes. The fit has a log-spread
+$\sigma = 0.425$, a mean of 1.87 minutes, and a median of 1.71 minutes.
 
-\begin{equation}
-\widehat{\mathrm{svc}}_{\text{new}} \;=\;
-0.7\,\widehat{\mathrm{svc}} + 0.3\,\widehat{\mathrm{svc}}_{\text{prev}}.
-\label{eq:svc-blend}
-\end{equation}
-
-\subsubsection{Queue simulation (current wait, deployed)}
+\subsubsection{Time left at a busy window (current wait, deployed)}
 \label{subsubsec:queue-engine}
 
-The wait shown to a student is computed by simulating the line. Let
-$f_k$ be the time at which window $k$ becomes free: now, if it is idle;
-$\max\!\big(t_k + \widehat{\mathrm{svc}},\ \text{now} +
-0.75\,\widehat{\mathrm{svc}}\big)$ if it is serving a student called at
-$t_k$; or the reopening time, if staff closed it until then. The
-waiting entries are taken in queue order. Each is given to the window
-with the smallest $f_k$, its turn starts at $f_k$, and $f_k$ then
-advances by $\widehat{\mathrm{svc}}$. A student's estimated wait is the
-start of their turn minus now. The windows simulated are those that
-serve: under automatic calling, every open window; under staff calling,
-only the windows a staff member holds and any where a student is being
-served, or one window if none is held. The $0.75\,\widehat{\mathrm{svc}}$ floor
-reflects the cashier log: a transaction that had already run past its
-usual length still took, on average, three quarters of a service time
-more. This estimator replaced the M/M/c baseline below for the
-student-facing wait, and each issued number records its estimate so
-that the dashboard compares it with the real wait once the number is
-called.
+A transaction that has already run $e$ minutes is expected to need
+
+\begin{equation}
+R(e) \;=\; \mu\, m\!\left(\frac{e}{\mu}\right),
+\qquad
+m(x) \;=\;
+\frac{\Phi\!\left(\dfrac{\sigma^2/2 - \ln x}{\sigma}\right)}
+     {\Phi\!\left(\dfrac{-\sigma^2/2 - \ln x}{\sigma}\right)} - x,
+\qquad m(0) = 1,
+\label{eq:mrl}
+\end{equation}
+
+\noindent more minutes, where $\mu$ is the current average service time
+(Equation~\ref{eq:method-mu}), $\Phi$ is the standard normal
+distribution function, and $m(x)$ is the mean residual life of a
+lognormal transaction with mean one that has lasted $x$ average lengths.
+It falls while a transaction runs normally and rises again once it runs
+long, as the log does (Table~\ref{tab:mrl-check}), so a long transaction
+moves the time of everyone behind it later instead of leaving it fixed;
+$e + R(e)$ never decreases.
+
+\begin{table}[H]
+\centering
+\caption{Expected time left in a transaction, fitted model and October 2026 log (minutes, $\mu = 1.87$).}
+\label{tab:mrl-check}
+\begin{tabular}{lrrrrr}
+\hline
+Time already at the window & 0:00 & 1:00 & 2:00 & 3:00 & 4:00 \\
+\hline
+Fitted, $R(e)$ & 1.87 & 0.99 & 0.74 & 0.72 & 0.74 \\
+October 2026 log & 1.87 & 1.13 & 0.78 & 0.96 & 1.02 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Time staff take to call}
+\label{subsubsec:call-time}
+
+Under staff calling a window takes nobody until a member of staff
+presses Call next. Each call is timed from the moment it could have been
+made, and the two kinds of call are averaged apart
+(Section~\ref{sec:dynamic-service-time-method}):
+
+\begin{equation}
+d \;=\; \frac{3 \cdot 0 + \sum_{i=1}^{n} g_i}{3 + n}, \qquad n \le 10,
+\label{eq:call-time}
+\end{equation}
+
+\noindent over the last calls right after Done for $d_{\mathrm{done}}$
+and the last calls at a free window for $d_{\mathrm{free}}$, where $g_i$
+is a call's gap and no delay counts as three calls. A free window whose
+student has been waiting $i$ minutes for its call is expected to call in
+
+\begin{equation}
+C(i) \;=\; d\, m\!\left(\frac{i}{d}\right),
+\label{eq:call-left}
+\end{equation}
+
+\noindent with $d = d_{\mathrm{done}}$ if the window's Done came after
+the student was waiting and $d = d_{\mathrm{free}}$ otherwise. $C(i)$
+counts down from $d$ and, when staff are later than usual, levels off
+instead of reaching zero. With automatic calling both call times are
+zero.
+
+\subsubsection{Playing the line forward}
+\label{subsubsec:play-forward}
+
+Each counted window $k$ takes its next student at
+
+\begin{equation}
+f_k \;=\;
+\begin{cases}
+\text{now} + R(e_k) + d_{\mathrm{done}} & \text{if serving for } e_k \text{ minutes,}\\
+\text{now} + C(i_k) & \text{if free with a student waiting } i_k \text{ minutes,}\\
+\text{now} + d_{\mathrm{free}} & \text{if idle,}
+\end{cases}
+\label{eq:window-free}
+\end{equation}
+
+\noindent and no earlier than $z_k + d_{\mathrm{free}}$ if staff closed it
+until $z_k$. The waiting students are taken in queue order: each goes to
+the window $k^{*}$ with the smallest $f_k$, their wait is
+$W_p = f_{k^{*}} - \text{now}$, and $f_{k^{*}}$ then advances by
+$\mu + d_{\mathrm{done}}$. The estimated time of service is
+now $+\, W_p$. With one window and $p$ students waiting ahead,
+
+\begin{equation}
+W \;=\; R(e) + d_{\mathrm{done}} + p\,(\mu + d_{\mathrm{done}}).
+\label{eq:one-window}
+\end{equation}
+
+\subsubsection{Countdown pace}
+\label{subsubsec:pace}
+
+Between answers the mobile application counts each wait down at
+
+\begin{equation}
+v_p \;=\; \min\!\left(1,\ \max\!\left(0,\
+\frac{W_p(t) - W_p(t + 5\ \mathrm{s})}{5\ \mathrm{s}}\right)\right)
+\label{eq:pace}
+\end{equation}
+
+\noindent seconds per second: about one while the transaction ahead is
+young, and less once it runs long or a call is late. A new answer below
+the time shown is displayed at once; one less than a minute above it is
+not, and the clock holds; one a minute or more above it, as when windows
+close for lunch, is displayed. This estimator replaced the M/M/c
+baseline below for the student-facing wait, and each issued number
+records its estimate so that it can be compared with the real wait once
+the number is called.
 
 \subsubsection{M/M/c baseline (earlier current-wait estimate)}
 \label{subsubsec:mmc-baseline}
@@ -705,16 +795,16 @@ deployed system.
 Section~\ref{subsec:major-algorithms}.
 
 % =====================================================================
-\subsection{Dynamic Service-Time Measurement}
+\subsection{Live Service and Call Times}
 \label{subsec:service-time}
 
-The service time used in Algorithm~4 is recomputed every
-$T_{\mathrm{svc}} = 300\ \mathrm{s}$ by the background measurement
-routine described in Equations~\ref{eq:gap}--\ref{eq:svc-blend}. The
-pre-deployment calibration in Section~\ref{sec:datagathering}
-(Phase~1) supplies the initial seed value for
-$\widehat{\mathrm{svc}}_{\mathrm{prev}}$ before any transactions are
-logged.
+The average service time $\mu$ (Equation~\ref{eq:method-mu}) and the
+call times $d_{\mathrm{done}}$ and $d_{\mathrm{free}}$
+(Equation~\ref{eq:call-time}) used in Algorithm~4 are recomputed on every
+request from the services and calls kept in memory, which are read again
+from the transaction log when the backend restarts. The October 2026
+mean, 1.87 minutes, set in Phase~1 (Section~\ref{sec:datagathering}), is
+the starting value of $\mu$.
 
 % =====================================================================
 \subsection{Ticket Generation}
