@@ -424,13 +424,13 @@ close that gap. The margin requirement is what makes face
 identification safe to use: on 45 held-out photographs of 17 identities,
 the rule linked 97.8\% to the correct student and none to a wrong one,
 and it refused all 45 non-enrolled probes, five of which a similarity
-threshold alone would have accepted. Wait estimates driven by the number
-of people ahead were more accurate than a constant baseline (mean
-absolute error of 1.85 against 2.07 minutes on 166 observed
-transactions), and the deployed queueing model, run on the system's own
-code with the office's service times, estimated the wait with a mean
-absolute error of 1.2 to 1.5 minutes and a mean absolute percentage
-error of 28 to 30\% on busy lines. These results come from offline tests
+threshold alone would have accepted. The deployed queueing model, run on
+the system's own code with the office's service times, estimated the
+wait with a mean absolute error of 1.2 to 1.5 minutes and a mean
+absolute percentage error of 28 to 30\% on busy lines; on 166 observed
+transactions, estimates driven by the number of people ahead, its
+fallback, were more accurate than a constant baseline (1.85 against 2.07
+minutes). These results come from offline tests
 and short supervised sessions, not from regular operation at the
 cashiering office. The researchers therefore recommend, first, offline-capable
 operation with backup power, so that recognition and number issuance
@@ -843,9 +843,7 @@ queue level and trend with separate smoothing
 parameters~\cite{holt2004forecasting}, and Hyndman and
 Athanasopoulos~\cite{hyndman2021forecasting} describe damping factors
 that limit over-projection during temporary spikes, as when a line grows
-during enrollment and thins once a batch is served. For the 30-minute
-horizon, \sysname{} uses mean reversion to limit long-forecast
-uncertainty.
+during enrollment and thins once a batch is served.
 
 Machine learning has been validated for waiting-time prediction in
 several service settings. Even simple regression outperforms static
@@ -2290,8 +2288,8 @@ the reason each was chosen.
       thermal printing in deployment. \\
     Prediction & Custom Python &
       Line simulation, window by window, for each student's wait, with a
-      people-ahead regression as fallback; trend projection and
-      exponential smoothing for the crowd count. \\
+      people-ahead regression as fallback; the same simulation, on a
+      line grown at the camera's rate, for the dashboard forecasts. \\
     Development & VS Code, Git/GitHub, Postman, Docker &
       Version control, endpoint testing, and reproducible builds. \\
     \bottomrule
@@ -2611,11 +2609,10 @@ The average service time and the call times follow the transactions
 staff have just finished (Section~\ref{subsec:service-time}), starting
 from the 1.87-minute mean of the October 2026 log, and the student's
 screen shows the average. For the student's own wait, this estimator
-replaced the M/M/c baseline of \S\ref{subsubsec:mmc-baseline}; the
-trend, Holt, and growth-ratio forecasts of
-\S\ref{subsubsec:short-forecast}, \S\ref{subsubsec:holt-forecast}, and
-\S\ref{subsubsec:long-forecast} remain on the analytics view for the
-crowd as a whole. It was chosen because it uses what the system knows
+replaced the M/M/c baseline of \S\ref{subsubsec:mmc-baseline}, and the
+5-, 15-, and 30-minute forecasts on the staff dashboard apply it to a
+line grown at the rate the camera sees it grow
+(\S\ref{subsubsec:arrival-forecast}). It was chosen because it uses what the system knows
 exactly at the moment: the order
 of the line, who is at which window and since when, and which windows
 are open. The predictor calibrated on the number of people ahead
@@ -2910,7 +2907,8 @@ student is being served, or one if none is held), each serving since
 $t_k$, free with a student waiting since $r_k$, idle, or closed until
 $z_k$; average service time $\mu$ and call times $d_{\mathrm{done}}$,
 $d_{\mathrm{free}}$ (Section~\ref{sec:dynamic-service-time-method});
-arrival rate $\lambda$\\
+rate $\lambda$ at which the camera sees the line grow
+(Equation~\ref{eq:arrival})\\
 \noindent\textbf{Output:} estimated wait $W_p$ and countdown pace $v_p$
 for every waiting entry $p$, and forecast waits $W^{(h)}$ for a student
 arriving in $h \in \{5, 15, 30\}$ minutes
@@ -3020,11 +3018,10 @@ prelim, midterm, final, and clearance periods. These indicators allow
 the model to distinguish ordinary service days from predictable
 cashiering-demand spikes.
 
-The third group grounds the AI model in the analytical prediction
-framework of \sysname{}. For every training row, the preparation script
-computes outputs from the mathematical routines described in
-Section~\ref{subsec:prediction}: an M/M/c-style baseline wait, a
-local trend-projected wait, a Holt double-exponential smoothing
+The third group grounds the AI model in the analytical routines of the
+earlier prediction module. For every training row, the preparation
+script computes their outputs: an M/M/c-style baseline wait
+(Equation~\ref{eq:wcurrent}), a local trend-projected wait, a Holt double-exponential smoothing
 estimate, a growth-ratio mean-reversion estimate, the estimated
 arrival rate, and the estimated service time. These analytical outputs
 are used as input features to the machine-learning model rather than
@@ -3139,10 +3136,10 @@ summarized below:
         face-based identification with the threshold-and-margin decision
         rule, debugged iteratively with live camera input.
   \item Queue position recalculation logic.
-  \item Prediction module implementation of the M/M/c baseline,
-        short-term trend projection, Holt smoothing, and
-        mean-reversion long forecast, tuned iteratively against logged
-        wait times.
+  \item Wait-time prediction module: the queueing model of Algorithm~4,
+        calibrated on the October 2026 cashier log, with live service
+        and call times, the countdown pace, and the people-ahead
+        regression as its fallback.
   \item FastAPI backend, staff web dashboard, and counter controls.
   \item Printer-agnostic ticket workflow, including JWT issuance,
         short-code generation, QR linking, and PDF rendering for
@@ -4449,21 +4446,23 @@ at that pace, holding rather than rising for a small change.
 
 \label{subsec:sop3-assessment}
 Statement of the Problem No.~3 asks for the level of accuracy of the
-system's wait-time prediction model in terms of MAE and MAPE. The
-Gradient Boosting predictor, a learned model evaluated on the held-out
+system's wait-time prediction model in terms of MAE and MAPE. The model
+deployed in \sysname{}, the queueing model of the line, estimates the
+wait at issue with an MAE of 1.17 to 1.52 minutes and a MAPE of 27.6 to
+30.1\% on busy lines, and with an MAE of 0.52 minutes and a MAPE of
+28.9\% on quiet ones; over fifteen replayed lines its MAE is 1.36 minutes
+and its MAPE 26.8\%, and it accounts for 67 to 97\% of the variation in
+waits. It was chosen over the predictors evaluated before it. The
+Gradient Boosting predictor, a learned model tested on the held-out
 dates of the historical cashiering log, had an MAE of 2.35 minutes and a
-MAPE of 80.74\%, and was not deployed
+MAPE of 80.74\% and was not deployed
 (Section~\ref{sec:ml-training-protocol}). On the 166 observed
 transactions, the predictor based on the number of people ahead reached
 an MAE of 1.85 minutes and a MAPE of 57.7\% (WAPE 58.4\%) on unseen
-days, lower than the 2.07 minutes of a constant-median baseline; it is
-the deployed system's fallback. The deployed queueing model estimates
-the wait at issue within 1.17 to 1.52 minutes on busy lines, with a
-MAPE of 27.6 to 30.1\%, and within 0.52 minutes on quiet ones, with a
-MAPE of 28.9\%, and it accounts for 67 to 97\% of the variation in
-waits. The analytical current-wait formula, by contrast, must be
-calibrated against observed waits before its output is shown to
-students.
+days, lower than the 2.07 minutes of a constant-median baseline, and is
+kept as the queueing model's fallback. The analytical current-wait
+formula over-predicted and would have to be calibrated against observed
+waits before its output could be shown to students.
 
 % ----------------------------------------------------------------
 % 3.4  SOP #4 — User satisfaction (usability, reliability, clarity)
@@ -5138,27 +5137,27 @@ of 50 concurrent users, the backend answered 2,536 requests with no
 failures, 95\% of them within 31~ms.
 
 On wait-time prediction accuracy, the subject of Statement of the
-Problem No.~3, the Gradient Boosting predictor, evaluated offline on the
-held-out dates of the historical cashiering log, reached an MAE of
-$2.35$ minutes, an RMSE of $4.09$ minutes, a MAPE of $80.74\%$, and an
-$R^2$ of $-0.035$. On 166 manually observed transactions evaluated on
-unseen days, a predictor calibrated on the number of people ahead
-reached an MAE of $1.85$ minutes and a MAPE of $57.7\%$, lower than the
-$2.07$ minutes of a constant-median baseline on each of the three days
-(95\% interval for the reduction: 0.04 to 0.40 minutes). A predictor
-using only the time of day did not improve on the baseline, and the
-analytical current-wait formula over-predicted, with an MAE of $4.10$
-minutes. The Gradient Boosting predictor was therefore not deployed; the
-system estimates the wait with a queueing model of the line calibrated
-on the cashier log, with the people-ahead regression as its fallback.
-Run on the system's own code with the office's service times, the model
-estimated the wait at issue with an MAE of $1.17$ to $1.52$ minutes and a
-MAPE of $27.6$ to $30.1\%$ on busy lines ($R^2$ $0.78$ to $0.81$), and an
-MAE of $0.52$ minutes and a MAPE of $28.9\%$ on quiet lines; on fifteen
-replayed lines its MAE was $1.36$ minutes, its MAPE $26.8\%$, and its
-$R^2$ $0.967$. Revised after the final defense, it moves a student's time
-later while the transaction ahead runs long, counts the time staff take
-to call, and counts down on the phone at the pace of the estimate.
+Problem No.~3, the deployed model, a queueing model of the line
+calibrated on the cashier log, estimated the wait at issue with an MAE
+of $1.17$ to $1.52$ minutes and a MAPE of $27.6$ to $30.1\%$ on busy
+lines ($R^2$ $0.78$ to $0.81$), and an MAE of $0.52$ minutes and a MAPE of
+$28.9\%$ on quiet lines, when run on the system's own code with the
+office's service times; on fifteen replayed lines its MAE was $1.36$
+minutes, its MAPE $26.8\%$, and its $R^2$ $0.967$. Revised after the
+final defense, it moves a student's time later while the transaction
+ahead runs long, counts the time staff take to call, and counts down on
+the phone at the pace of the estimate. It was chosen over the predictors
+evaluated before it. The Gradient Boosting predictor, evaluated offline
+on the held-out dates of the historical cashiering log, reached an MAE
+of $2.35$ minutes, an RMSE of $4.09$ minutes, a MAPE of $80.74\%$, and an
+$R^2$ of $-0.035$, and was not deployed. On 166 manually observed
+transactions evaluated on unseen days, a predictor calibrated on the
+number of people ahead reached an MAE of $1.85$ minutes and a MAPE of
+$57.7\%$, lower than the $2.07$ minutes of a constant-median baseline on
+each of the three days (95\% interval for the reduction: 0.04 to 0.40
+minutes), and is the queueing model's fallback; a predictor using only
+the time of day did not improve on the baseline, and the analytical
+current-wait formula over-predicted, with an MAE of $4.10$ minutes.
 
 On user satisfaction, the subject of Statement of the Problem No.~4,
 twenty students who used \sysname{} in the supervised trial rated it
@@ -5212,18 +5211,19 @@ establish that the rule works as designed; they do not yet establish its
 accuracy in regular operation, because the live evaluations have not
 been checked against an independent observer's log.
 
-On Statement of the Problem No.~3, the wait is predicted by the line,
-not by the calendar. A learned predictor working from the date and time
-estimated the wait within about two and a half minutes on average but no
-better than the typical wait itself, as its negative $R^2$ shows, while
-estimates driven by the number of people ahead were more accurate on the
-observed transactions, and the analytical formula must be calibrated
-against observed waits before its estimates are shown to students. The
-deployed queueing model, which uses the whole line as it stands (who is
-at each window, for how long, and how many wait), estimates the wait
-within about one to one and a half minutes, with a MAPE under a third,
-and it is accurate when it knows which windows are serving and how long
-staff take to call. What the student sees matters as much as the figure:
+On Statement of the Problem No.~3, the deployed queueing model estimates
+the wait within about one to one and a half minutes, with a MAPE under a
+third, because it uses the whole line as it stands: who is at each
+window, for how long, and how many wait. It is accurate when it knows
+which windows are serving and how long staff take to call. The wait is
+predicted by the line, not by the calendar: a learned predictor working
+from the date and time estimated the wait within about two and a half
+minutes on average but no better than the typical wait itself, as its
+negative $R^2$ shows, while estimates driven by the number of people
+ahead were more accurate on the observed transactions, and the
+analytical formula must be calibrated against observed waits before its
+estimates are shown to students. What the student sees matters as much
+as the figure:
 an estimate that jumps, or reads 0:00 while the student still waits,
 confuses even when its average error is small, which is why the
 countdown now follows the pace of the estimate.

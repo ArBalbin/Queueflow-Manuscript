@@ -28,11 +28,9 @@ The specifications below adopt the following notation. Queueing-theoretic
 symbols ($\lambda$, $\mu$, $c$, $\rho$, $W$) retain the meanings introduced
 in Section~\ref{sec:theoretical} (\S1.5). Queue length is denoted $Q$
 throughout this section; $Q$ is identical to $L$ in
-Equation~\ref{eq:littles_law}. Two distinct smoothing factors appear:
-$\alpha_{\mathrm{H}}$ and $\beta_{\mathrm{H}}$ for Holt's
-double-exponential smoothing of queue counts (\S\ref{subsec:prediction}),
-and $\alpha_{\mathrm{s}}$ for the per-frame exponential moving average
-applied to bounding-box coordinates (\S\ref{subsec:cv-layer}).
+Equation~\ref{eq:littles_law}. The smoothing factor $\alpha_{\mathrm{s}}$
+is that of the per-frame exponential moving average applied to
+bounding-box coordinates (\S\ref{subsec:cv-layer}).
 Thresholds are denoted $\tau$ with a descriptive subscript
 ($\tau_{\mathrm{match}}$ for the absolute face-match threshold,
 $\tau_{\mathrm{margin}}$ for the required lead over the runner-up,
@@ -562,7 +560,7 @@ windows counted are those that serve: under automatic calling, every
 open window; under staff calling, the windows a staff member holds and
 any where a student is being served, or one window if none is held. The
 model has four parts, followed by the pace at which the phone counts the
-estimate down.
+estimate down and the forecasts for students who have not yet arrived.
 
 \subsubsection{Shape of service times}
 \label{subsubsec:service-shape}
@@ -684,13 +682,33 @@ v_p \;=\; \min\!\left(1,\ \max\!\left(0,\
 young, and less once it runs long or a call is late. A new answer below
 the time shown is displayed at once; one less than a minute above it is
 not, and the clock holds; one a minute or more above it, as when windows
-close for lunch, is displayed. This estimator replaced the M/M/c
-baseline below for the student-facing wait, and each issued number
-records its estimate so that it can be compared with the real wait once
-the number is called.
+close for lunch, is displayed.
+
+\subsubsection{Forecasts for later arrivals}
+\label{subsubsec:arrival-forecast}
+
+The staff dashboard also shows the wait a student would face on arriving
+in $h = 5$, 15, or 30 minutes. The line is grown at the rate the camera
+sees it grow,
+
+\begin{equation}
+\lambda \;=\; \max\!\left(0,\ \frac{Q_t - Q_{t-n}}{\Delta t}\right),
+\qquad n = \min(30,\, |\text{history}|),
+\label{eq:arrival}
+\end{equation}
+
+\noindent in people per minute, where $Q_t$ is the head count in the
+queue zone and $\Delta t$ the time between the two counts. The forecast
+is the wait of Equations~\ref{eq:mrl}--\ref{eq:one-window} at position
+$|\mathcal{Q}| + 1 + \lambda h$, rounded to a whole person and capped at
+120 minutes.
 
 \subsubsection{M/M/c baseline (earlier current-wait estimate)}
 \label{subsubsec:mmc-baseline}
+
+The model above replaced this estimate for the student-facing wait, and
+each issued number records its estimate so that it can be compared with
+the real wait once the number is called.
 
 With $\rho = \lambda/(c\mu)$, the current wait estimate is:
 
@@ -704,74 +722,6 @@ W_{\text{current}} \;=\;
 \end{cases}
 \label{eq:wcurrent}
 \end{equation}
-
-\subsubsection{Arrival rate}
-\label{subsubsec:arrival-rate}
-
-\begin{equation}
-\lambda \;=\; \frac{Q_t - Q_{t-n}}{\Delta t},
-\qquad n = \min(30,\, |\text{history}|).
-\label{eq:arrival}
-\end{equation}
-
-\subsubsection{Short-term forecast ($\approx 5\ \mathrm{min}$)}
-\label{subsubsec:short-forecast}
-
-An OLS slope $\beta$ is fit to the most recent $W_{\mathrm{tr}} = 20$
-samples. The projected queue count is:
-
-\begin{equation}
-\hat{Q}_{\text{short}} \;=\;
-\max\!\big(0,\, Q + \beta \cdot \mathrm{fps} \cdot T_{\mathrm{sh}}\big).
-\label{eq:qshort}
-\end{equation}
-
-\subsubsection{Medium-term forecast ($\approx 15\ \mathrm{min}$)}
-\label{subsubsec:holt-forecast}
-
-Holt's double-exponential smoothing updates level $L_t$ and trend
-$T_t$:
-
-\begin{align}
-L_t &\;=\; \alpha_{\mathrm{H}}\,y_t +
-(1-\alpha_{\mathrm{H}})(L_{t-1}+T_{t-1}),
-\label{eq:holt-level} \\
-T_t &\;=\; \beta_{\mathrm{H}}(L_t - L_{t-1}) +
-(1-\beta_{\mathrm{H}})T_{t-1}.
-\label{eq:holt-trend}
-\end{align}
-
-\noindent The damped forecast $h$ steps ahead is:
-
-\begin{equation}
-\hat{Q}_{t+h} \;=\; L_t \;+\; T_t \sum_{i=1}^{h} \varphi^i.
-\label{eq:holt-forecast}
-\end{equation}
-
-\subsubsection{Long-term forecast ($\approx 30\ \mathrm{min}$)}
-\label{subsubsec:long-forecast}
-
-The growth ratio and mean-reversion projection are:
-
-\begin{equation}
-g \;=\;
-\frac{Q_{\mathrm{recent}}}{\max(Q_{\mathrm{early}},\, 1)},
-\label{eq:growth}
-\end{equation}
-
-\begin{equation}
-\hat{Q}_{\text{long}} \;=\;
-\max\!\Big(0,\;
-Q_{\mathrm{recent}} \cdot (0.7\,g + 0.3)\Big).
-\label{eq:qlong}
-\end{equation}
-
-\noindent The trend, Holt, and growth-ratio projections above are used
-on the crowd-analytics view to project the head count in the queue zone.
-Their parameter values are $\alpha_{\mathrm{H}} = 0.4$,
-$\beta_{\mathrm{H}} = 0.2$, $\varphi = 0.85$, $h = 20$, and
-$W_{\max}^{\mathrm{long}} = 60\ \mathrm{min}$; they are not validated
-against observed waits.
 
 \subsubsection{Regression benchmark and fallback}
 \label{subsubsec:wait-regression}
@@ -934,15 +884,15 @@ Face identity   & $\tau_{\mathrm{match}}$      & $0.30$               & Absolute
                 & $N_{\mathrm{face}}$          & $5000$               & System-minted range start \\
                 & $T_{\mathrm{ref}}$           & $2.0\ \mathrm{s}$    & Face refresh, identified people \\
 \hline
-Prediction      & $\alpha_{\mathrm{H}}$        & $0.4$                & Holt's level smoothing \\
-                & $\beta_{\mathrm{H}}$         & $0.2$                & Holt's trend smoothing \\
-                & $\varphi$                    & $0.85$               & Holt's damping factor \\
-                & $h$                          & $20$                 & Holt's projection steps \\
-                & $W_{\mathrm{tr}}$            & $20$ samples         & Trend regression window \\
-                & $T_{\mathrm{sh}}$            & $600\ \mathrm{s}$    & Short-term horizon \\
-                & $W_{\max}^{\text{long}}$     & $60\ \mathrm{min}$   & Long-term cap \\
-\hline
-Service time    & $T_{\mathrm{svc}}$           & $300\ \mathrm{s}$    & Re-measure interval \\
+Prediction      & $\sigma$                     & $0.425$              & Log-spread of service times \\
+                & $\mu_0$                      & $1.87\ \mathrm{min}$ & Starting average service time \\
+                & $k$                          & $10$ services        & Weight of the starting average \\
+                & $n$                          & $\leq 20$, past $2\ \mathrm{h}$ & Recent services averaged \\
+                & N/A                          & $3$ calls            & Weight of no call delay \\
+                & N/A                          & $\leq 10$ calls      & Recent calls averaged \\
+                & N/A                          & $5\ \mathrm{min}$    & Longest call gap counted \\
+                & N/A                          & $5\ \mathrm{s}$      & Step for the countdown pace \\
+                & N/A                          & $120\ \mathrm{min}$  & Forecast cap \\
 \hline
 Ticket          & N/A                          & $4\ \mathrm{h}$      & JWT expiry \\
                 & N/A                          & $40$ bits            & Short-code entropy \\
