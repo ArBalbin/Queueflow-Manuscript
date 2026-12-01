@@ -410,7 +410,8 @@ from the phone (4.45). Eight cashier staff, after a hands-on session
 with the dashboard, rated it Agree (3.86), highest on clarity (4.28) and
 lowest on reliability (3.55). In a two-session user acceptance test, 79
 students rated the completed system Strongly Agree (4.25; usability
-4.32, clarity 4.27, reliability 4.17; Cronbach's alpha 0.941). Their
+4.32, clarity 4.27, reliability 4.17; Cronbach's alpha 0.817 to 0.906
+across the three dimensions). Their
 rating rose from 4.04 in the first session, held without the camera and
 over a poor connection, to 4.50 in the second, when the camera issued
 numbers a median of 2.2 seconds after it could and every face
@@ -1765,8 +1766,8 @@ the quality half of Table~\ref{tab:likert}; and choice questions on the
 most frustrating part of the process, the features they would like, and
 face registration. Its
 internal consistency is tested with Cronbach's alpha computed on all
-respondents as one group, students and staff together, for each section
-and for the whole questionnaire, and the coefficients are reported with
+respondents as one group, students and staff together, for each section,
+and the coefficients are reported with
 the results in Chapter~3. The staff form also records tenure and how often the respondent handles the
 queue; the student form records year level, frequency of use, and
 familiarity with mobile applications and kiosks. The
@@ -1819,7 +1820,7 @@ during the trial. Its reliability is measured on the responses.
 user-evaluation questionnaire is computed with Cronbach's alpha, using
 the formula in Section~2.7, on the six items worded identically in the
 student and staff forms. The responses are pooled across the groups,
-with two common items per dimension and all six together; a value of at
+with two common items per dimension; a value of at
 least 0.70 is taken as acceptable. The nine role-specific items in each
 form are not treated as common items. The original design called for a separate
 pilot of 10 to 15 respondents excluded from the final sample; under the
@@ -2152,8 +2153,7 @@ Comfort with face identification is reported as frequencies and
 percentages (Equation~\ref{eq:percentage}), as are the counts from the
 system's log: face signatures saved, face sign-ins accepted, and numbers
 issued. Internal consistency is measured with Cronbach's alpha
-computed on all UAT respondents as one group, for each dimension and for
-all fifteen statements.
+computed on all UAT respondents as one group, for each dimension.
 
 \textbf{Cronbach's Alpha.} Cronbach's alpha is used to assess the
 internal-consistency reliability of each researcher-made questionnaire.
@@ -2166,8 +2166,11 @@ group:
   \left(1 - \frac{\sum\sigma_i^2}{\sigma_{\text{total}}^2}\right)
   \label{eq:cronbach_alpha}
 \end{equation}
-where $k$ is the number of items, $\sigma_i^2$ is the variance of each
-item, and $\sigma_{\text{total}}^2$ is the variance of the total score.
+where $k$ is the number of items in the scale, $\sigma_i^2$ is the
+variance of each item, and $\sigma_{\text{total}}^2$ is the variance of
+the respondents' summed scores on the scale. Each section or dimension
+of a questionnaire measures one construct, so alpha is computed and
+reported for each one on its own and not for a questionnaire as a whole.
 Values of 0.70 or higher are taken as acceptable.
 
 \textbf{Detection-to-Ticket Latency.} Detection-to-ticket latency is
@@ -3319,20 +3322,18 @@ seven statements on wait-time problems and seven on user-experience
 problems, answered on the same agreement scale. For each respondent, the
 seven statements of their form in a section were taken as that section's
 seven items, so that students and staff contribute to the same two
-section scales and to the fourteen-item whole questionnaire. The answers
-were coded from 1 (Strongly Disagree) to 5 (Strongly Agree); the sample
-variance of each item was taken across the ninety respondents; each
-respondent's item scores were summed and the sample variance of those
-totals was taken; and the values were substituted into
-Equation~\ref{eq:cronbach_alpha}. For the whole questionnaire, the sum of
-the fourteen item variances was $7.728839$ and the variance of the total
-scores was $50.949313$, giving
-$\alpha = (14/13)(1 - 7.728839/50.949313) = 0.913557$, reported as
-$0.914$.
+section scales, each with its own alpha. The answers were coded from 1 (Strongly Disagree)
+to 5 (Strongly Agree); the sample variance of each item was taken across
+the ninety respondents; each respondent's seven ratings in the section
+were summed and the sample variance of those sums was taken; and the
+values were substituted into Equation~\ref{eq:cronbach_alpha}. For the
+wait-time section, the sum of the seven item variances was $2.794257$
+and the variance of the summed scores was $8.979276$, giving
+$\alpha = (7/6)(1 - 2.794257/8.979276) = 0.803612$, reported as
+$0.804$; the other sections were computed in the same way.
 
-All three scales are reliable: wait-time ($\alpha = 0.804$), user
-experience ($\alpha = 0.942$), and the whole questionnaire
-($\alpha = 0.914$). The four statements on the current display, which
+Both sections are reliable: wait-time ($\alpha = 0.804$) and user
+experience ($\alpha = 0.942$). The four statements on the current display, which
 only the student form asks, give $\alpha = 0.901$ across the 83
 students. Because the statements at each position are worded for the
 respondent's role, these coefficients describe the consistency of the
@@ -3350,7 +3351,6 @@ Scale & Items ($k$) & Respondents ($n$) & $\alpha$ \\
 \hline
 Wait-time problems & $7$ & $90$ & $0.804$ \\
 User-experience problems & $7$ & $90$ & $0.942$ \\
-Whole questionnaire & $14$ & $90$ & $0.914$ \\
 Current display (student form only) & $4$ & $83$ & $0.901$ \\
 \hline
 \multicolumn{4}{l}{\footnotesize 83 students and 7 staff.
@@ -4527,26 +4527,25 @@ Shared-item scale & Items ($k$) & Complete responses ($n$) & $\alpha$ \\
 System's usability (U1--U2) & $2$ & $28$ & $0.916$ \\
 System's reliability (R1--R2) & $2$ & $28$ & $0.896$ \\
 System clarity (C1--C2) & $2$ & $28$ & $0.771$ \\
-All six shared items & $6$ & $28$ & $0.902$ \\
 \hline
 \end{tabular}
 \end{table}
 
 \noindent Each answer was coded from 1 to 5; none required reverse
-scoring. For each row, the sample variance of every included item was
-calculated across the respondents. Each respondent's item scores were
-then summed, and the sample variance of those total scores was
+scoring. For each dimension, the sample variance of each of
+its two items was calculated across the respondents. Each respondent's
+two ratings were then summed, and the sample variance of those sums was
 calculated. Substituting the item count $k$, the sum of item variances,
-and the total-score variance into Equation~\ref{eq:cronbach_alpha}
-produces alpha. For all six common items, the sum of item variances was
-$3.628307$ and the variance of total scores was $14.617725$, giving
-$\alpha=(6/5)(1-3.628307/14.617725)=0.902145$, reported as $0.902$.
-These coefficients come from pooled responses, not from averaging
-separate student and staff coefficients.
+and the variance of the sums into Equation~\ref{eq:cronbach_alpha}
+produces alpha. For usability, the sum of the item variances was
+$1.189153$ and the variance of the summed scores was $2.194444$, giving
+$\alpha=(2/1)(1-1.189153/2.194444)=0.916215$, reported as $0.916$; the
+other dimensions were computed in the same way. These coefficients come
+from pooled responses, not from averaging separate student and staff
+coefficients.
 
 Eleven of the twenty-eight respondents gave the same rating to all six
-shared items. Excluding those uniform sets leaves seventeen respondents
-and lowers the six-item alpha to $0.808$. The pooled coefficient meets
+shared items, which can raise the coefficients. Every dimension meets
 the study's threshold, but a two-item dimension and a mixed-role
 respondent group warrant cautious interpretation. Alpha measures
 internal consistency, not content validity.
@@ -4901,14 +4900,15 @@ that day may include the faces of watching students who had no account.
 \label{subsec:uat-reliability}
 
 Table~\ref{tab:uat-reliability} gives Cronbach's alpha computed on all
-79 students as one group. One student left R4-s blank, so the
-reliability dimension and the whole scale use the 78 complete responses.
-For all fifteen statements, the sum of item variances was $9.972860$ and
-the variance of total scores was $81.803696$, giving
-$\alpha=(15/14)(1-9.972860/81.803696)=0.940809$, reported as $0.941$.
-Every dimension is above $0.70$. Twenty-one students gave the same rating
-to all fifteen statements; they were kept, as they were submitted
-separately, and without them the coefficient is $0.890$.
+79 students as one group, for each dimension. One student left R4-s
+blank, so the reliability dimension uses the 78 complete responses. For
+usability, the sum of the five item variances was $3.246673$ and the
+variance of the summed scores was $9.372282$, giving
+$\alpha=(5/4)(1-3.246673/9.372282)=0.816985$, reported as $0.817$; the
+other dimensions were computed in the same way. Every dimension is above
+$0.70$. Twenty-one students gave the same rating to all fifteen
+statements, which can raise the coefficients; they were kept, as they
+were submitted separately.
 
 \begin{table}[H]
 \centering
@@ -4922,7 +4922,6 @@ Statements & Items ($k$) & Complete responses ($n$) & $\alpha$ \\
 System's usability (U1-s--U5-s) & $5$ & $79$ & $0.817$ \\
 System's reliability (R1-s--R5-s) & $5$ & $78$ & $0.897$ \\
 System clarity (C1-s--C5-s) & $5$ & $79$ & $0.906$ \\
-All fifteen statements & $15$ & $78$ & $0.941$ \\
 \hline
 \end{tabular}
 \end{table}
@@ -5177,7 +5176,7 @@ Students rated five of the six common items higher than the staff did.
 In the user acceptance test, seventy-nine students in two sessions rated
 the completed system Strongly Agree (Excellent), with an overall
 weighted mean of $4.25$: usability $4.32$, clarity $4.27$, and
-reliability $4.17$ ($\alpha = 0.941$). On 16~November the detector was
+reliability $4.17$. On 16~November the detector was
 not run and the connection was poor; three of eighteen face
 registrations were lost, and three problems (the server stalling
 while photos were processed, a face sign-in that could open another
@@ -5289,9 +5288,8 @@ of them in fourth year, answering after their first supervised use of
 the system, and eight cashier staff answering after a short hands-on
 session with the staff dashboard rather than after running a live queue
 at the counter. Eleven of the twenty-eight respondents gave the same
-rating to all six shared items, which can raise Cronbach's alpha;
-excluding those responses reduces the six-item coefficient from $0.902$
-to $0.808$. With eight staff respondents, one person's answers move an
+rating to all six shared items, which can raise Cronbach's alpha. With
+eight staff respondents, one person's answers move an
 item's mean by as much as half a point, and the questionnaire was not
 content-validated by expert raters, so no Content Validity Index
 supports its items.
