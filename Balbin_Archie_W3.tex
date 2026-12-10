@@ -9,7 +9,7 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathmorphing}
 
 % ── System name placeholder: change ONE line here when name is decided ──
 \newcommand{\sysname}{QueuEx}
@@ -102,6 +102,13 @@
   {\setlength{\topsep}{2pt}\begin{enumerate}%
    \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
   {\end{enumerate}}
+\newcommand{\algdivider}{%
+  \par\vspace{0.5em}%
+  \noindent\begin{tikzpicture}[baseline]
+    \draw[decorate,decoration={snake,amplitude=0.45mm,segment length=3.2mm},line width=0.5pt]
+      (0,0) -- (\dimexpr\linewidth-1pt\relax,0);
+  \end{tikzpicture}\par
+}
 
 \begin{document}
 \addtocontents{lot}{\protect\QXtightlist}
@@ -172,7 +179,6 @@ Adviser
 \begin{center}
 \textbf{THESIS COMMITTEE:}
 \end{center}
-
 \vspace{0.5em}
 \begin{center}
 \textbf{ANNA LORETTA C. ROMULO, PhD}\\
@@ -188,7 +194,7 @@ Panel Member
 \hfill
 \begin{minipage}{0.45\textwidth}
 \centering
-\textbf{EMMANUEL N. ENALPE III}\\
+\textbf{RONALD O. BALDEMORO, MIT}\\
 Panel Member
 \end{minipage}
 
@@ -221,7 +227,7 @@ Panel Member
 \hfill
 \begin{minipage}{0.45\textwidth}
 \centering
-\textbf{EMMANUEL N. ENALPE III}\\
+\textbf{RONALD O. BALDEMORO, MIT}\\
 Panel Member
 \end{minipage}
 
@@ -282,23 +288,20 @@ City of Naga
 \end{center}
 \vspace{1.5em}
 
-\noindent I certify that I have reviewed the manuscript entitled
-\textbf{``QUEUEX: A COMPUTER VISION-BASED SMART QUEUE MANAGEMENT AND
-PREDICTIVE SERVICE DELIVERY SYSTEM''} by \textbf{ARCHIE D. BALBIN} and
-\textbf{JOSHUA ROVIC P. SANOTA} for grammar, spelling, punctuation,
-sentence structure, clarity, and consistency of language. Editorial
-corrections and suggestions were communicated to the researchers, and
-the revised manuscript was checked for language and presentation.
+\noindent This is to certify that the Senior Project of Archie Balbin and
+Joshua Rovic Sanota entitled ``QUEUEX: A Computer Vision-Based Smart Queue
+Management and Predictive Service Delivery System'' has been edited by the
+undersigned.
 
-\noindent This certification concerns editorial review. The
-researchers remain responsible for the study's design, data, analyses,
-findings, and conclusions.
+\noindent Issued upon the request of the interested party for reference
+and whatever purpose it may serve. Issued on \_\_\_\_\_\_\_\_ in the City of
+Naga, Camarines Sur, Republic of the Philippines.
 
 \vspace{3em}
 \begin{center}
 \rule{0.58\textwidth}{0.4pt}\\
 \textbf{ANNA LORETTA C. ROMULO, PhD}\\
-Signature over printed name of editor\\[1em]
+Editor\\[1em]
 \rule{0.38\textwidth}{0.4pt}\\
 Date
 \end{center}
@@ -351,95 +354,37 @@ of this capstone research.
 
 \vspace{1em}
 
-Philippine colleges serve growing numbers of students through the same
-few service windows, and enrollment, payment, and clearance periods
-bring those students to the windows in concentrated waves. The
-Commission on Higher Education counts accessible and efficient service
-delivery among the indicators of institutional quality, and many banks,
-hospitals, and government offices have already moved to queue systems
-that combine digital tickets, camera monitoring, and wait-time
-prediction. Queue solutions in Philippine schools, however, still mostly
-issue tickets or book appointments. They do not observe who has actually
-arrived, and they leave students to wait without knowing where they
-stand, even though students are already at ease with mobile
-applications that could tell them.
+\noindent At Naga College Foundation, Inc., students using the cashiering
+office cannot see how many people are
+ahead of them or estimate when they will be served. The baseline survey
+found that 96.4\% of students received no estimated wait and 89.2\%
+could not check their queue status away from the display, indicating a
+clear need for timely updates. This study developed
+\sysname{}, a computer vision-based queue management and wait-time
+prediction system, to automate ticket assignment for enrolled students,
+improve queue visibility, and evaluate recognition accuracy, prediction
+error, and user satisfaction.
 
-At Naga College Foundation, Inc.\ (NCF), the cashiering office issues
-printed numbers from a kiosk and calls them on a display and by voice
-announcement. A baseline survey of 83 students and 7 staff found that
-this mechanism shows only the number being served: 96.4\% of the
-students said it gives no estimated wait, 75.9\% that it does not show
-how many people are ahead, and 89.2\% that they cannot check their
-status away from the display. Students must therefore keep watching the
-display (weighted mean 4.80), find the wait unpredictable (4.78), miss
-their turn when they step away (4.76), and receive no notice when their
-turn is near (4.49); half of them typically wait 10 to 20 minutes.
-Students strongly agreed that the process leaves them uninformed
-(4.64), while staff, who see the line from the counter, were neutral
-(3.34) and named an unreliable internet connection, which stops the
-kiosk and the display, as their biggest problem.
+\noindent The study used a developmental design with
+quantitative and qualitative evaluation. A baseline survey involved 83
+students and seven staff, and 166 cashier transactions were observed.
+The prototype combined YOLOv8n person detection, ByteTrack tracking,
+ArcFace-based identification, a queueing-model wait estimator, a Flutter
+student application, and a FastAPI staff dashboard. Recognition was
+tested on held-out photographs of enrolled and non-enrolled people.
+Prediction was evaluated using recorded service times and observed
+transactions, with mean absolute error and mean absolute percentage
+error. Students and staff evaluated usability, reliability, and clarity
+in supervised trials; 79 students completed a separate user acceptance
+test.
 
-This study developed \sysname{} to make the line visible to the
-students who wait in it. After accepting a data-privacy notice, a
-student voluntarily enrols a face signature in a Flutter mobile
-application and requests a number with a digital payment slip. At the
-queue area, a YOLOv8n detector with ByteTrack tracking follows each
-person, and ArcFace face embeddings are computed on the office computer;
-only the tracks, the embeddings, and a compressed snapshot for the
-staff's live view reach the FastAPI backend, and no camera frame is
-stored. The central algorithm is open-set identification with a margin:
-a face is linked to a student only when its similarity reaches 0.30 and
-leads the second-best student by 0.15, any other face is referred to
-staff rather than guessed, and a person who has not enrolled is never
-identified. A linked student is issued a queue number and ticket without
-manual input. The wait estimate is a queueing model of the line
-calibrated on the cashier's own transaction log: it takes the time left
-at each window from a service-time distribution fitted to that log, adds
-the time staff take to call, and plays the line forward, with a
-regression on the number of people ahead as its fallback. The
-application then shows the number, the people ahead, a running estimate
-of the wait in minutes and seconds, and the clock time of the turn away
-from the display, and notifies the phone about five minutes
-before the turn and again when the number is called, while staff call
-numbers to their windows from a web dashboard.
-
-Twenty students who used \sysname{} in a supervised trial on the NCF
-campus rated it Strongly Agree (overall weighted mean 4.32; usability
-4.34, reliability 4.31, clarity 4.31), highest on asking to be queued
-from the phone (4.45). Eight cashier staff, after a hands-on session
-with the dashboard, rated it Agree (3.86), highest on clarity (4.28) and
-lowest on reliability (3.55). In a two-session user acceptance test, 79
-students rated the completed system Strongly Agree (4.25; usability
-4.32, clarity 4.27, reliability 4.17; Cronbach's alpha 0.817 to 0.906
-across the three dimensions). Their
-rating rose from 4.04 in the first session, held without the camera and
-over a poor connection, to 4.50 in the second, when the camera issued
-numbers a median of 2.2 seconds after it could and every face
-registration was saved. Identification by face was accepted less
-readily: 54.4\% of the students were comfortable with it, 35.4\%
-neutral, and 10.1\% uncomfortable.
-
-The researchers conclude that the current process fails not at issuing
-numbers but at informing the students who wait, and that \sysname{} can
-close that gap. The margin requirement is what makes face
-identification safe to use: on 45 held-out photographs of 17 identities,
-the rule linked 97.8\% to the correct student and none to a wrong one,
-and it refused all 45 non-enrolled probes, five of which a similarity
-threshold alone would have accepted. The deployed queueing model, run on
-the system's own code with the office's service times, estimated the
-wait with a mean absolute error of 1.2 to 1.5 minutes and a mean
-absolute percentage error of 28 to 30\% on busy lines; on 166 observed
-transactions, estimates driven by the number of people ahead, its
-fallback, were more accurate than a constant baseline (1.85 against 2.07
-minutes). These results come from offline tests
-and short supervised sessions, not from regular operation at the
-cashiering office. The researchers therefore recommend, first, offline-capable
-operation with backup power, so that recognition and number issuance
-continue when the connection fails; and then deployment at the
-cashiering office, with recognition and wait estimates checked against
-an independent observer's log, a liveness check against photographs, an
-iOS version of the application, and turn notifications sent from the
-server.
+\noindent Recognition correctly linked
+97.8\% of 45 enrolled probes and rejected all 45 non-enrolled probes.
+On replayed busy lines, wait estimates had a mean absolute error of
+1.2--1.5 minutes. Student users rated the prototype positively (4.32/5
+in the supervised trial; 4.25/5 in user acceptance testing). These
+results support its potential to make campus queues more transparent,
+although performance in regular cashiering operation remains untested.
 
 \newpage
 
@@ -908,207 +853,194 @@ single current estimate.
 \section{Synthesis of the State-of-the-Art}
 \label{cr:synthesis}
 
-The reviewed studies point to a practical limitation of ordinary queue
-records: an issued ticket list shows the order of numbers, but not who is
-actually standing in the service area. Camera-based person detection
-observes the queue as it forms, and YOLO detectors are fast enough to
-watch a queue zone continuously. Within that family, the progression to
-the attention-centric YOLOv12~\cite{tian2025yolov12} shows a widening gap
-between research benchmarks and the constraints of a campus prototype,
-which is why \sysname{} uses the lighter YOLOv8n with persistent
-tracking. Detection alone is still not enough: tracking, duplicate
-suppression, and presence confirmation decide whether a box is someone
-genuinely waiting.
+The reviewed literature addresses four successive questions
+in a campus service queue: who is present, which enrolled student that
+person is, how a place in line is maintained, and when service is likely
+to begin. Studies establish the individual techniques, but their
+evidence often comes from different settings and tests one component at
+a time. This synthesis relates the findings in each area to the
+design of \sysname{} and identifies where the components must work
+together to support an actual cashiering workflow.
 
-Detection and tracking also cannot say \emph{who} anyone is, and
-\sysname{} must issue a number to a named enrolled student. The
-embedding formulation~\cite{schroff2015facenet} and margin-based
-training~\cite{wang2018cosface,deng2019arcface} make identity a
-trustworthy comparison of short vectors, and the open-set
-literature~\cite{scheirer2013openset,gunther2017opensetface} adds the
-condition a service office operates under: most people passing the
-camera are not enrolled. Identification in an open environment is
-therefore a matter of a principled rule for declining to answer, and
-\sysname{} treats refusal as a defined outcome routed to staff.
+Computer-vision studies show that one-stage YOLO detectors can locate
+people quickly enough for live monitoring, while lightweight YOLOv8
+variants make this feasible on modest hardware
+\cite{terven2023yolo,wang2025lightweight}. Detection alone produces
+separate boxes in separate frames; tracking and overlap suppression are
+needed to maintain a credible count when people move or stand close
+together \cite{rrlcomp003persondetectionproposed,rrlcomp047multiattributenms}.
+Even a persistent track does not prove that the person is waiting for
+service, so a defined queue zone and presence rule must turn detections
+into queue events. Privacy research further supports processing video
+near the camera and limiting retained imagery \cite{padillalopez2015privacy}.
+Accordingly, \sysname{} combines YOLOv8n with tracking and zone checks
+to establish presence without treating every passer-by as a customer.
 
-Queue management and forecasting research reinforce the need to move
-beyond static ticket numbering: queuing theory and short-term
-forecasting turn arrivals, open windows, and queue length into wait
-estimates that students and staff can act on. Existing studies treat
-these functions separately. Philippine HEI work such as Concepcion
-et~al.~\cite{concepcion2026smart} addresses web-based ticketing rather
-than camera-based operation, and face-recognition deployments in schools
-such as the CCTV attendance system of
-Patel et~al.~\cite{patel2025classroomcctv} identify students without
-managing a queue. \sysname{} connects the four functions in one
-prototype: confirming who is present, identifying enrolled students
-and issuing their numbers without manual input, showing each student
-their position and wait, and giving staff wait estimates. It is
-evaluated on recognition accuracy, prediction accuracy, and user
-satisfaction.
+Face-recognition research supplies the identity decision that detection
+cannot make. Embedding models compare faces as vectors, and angular
+margin training improves separation between identities
+\cite{schroff2015facenet,deng2019arcface}. In an open service area,
+however, the nearest enrolled face may still belong to someone else;
+open-set studies therefore require a recognizer to reject uncertain or
+unenrolled probes \cite{scheirer2013openset,gunther2017opensetface}.
+\sysname{} applies both an absolute similarity threshold and a lead over
+the next-best match before linking a track to an enrolled student. A
+failed comparison is referred to staff rather than converted into a
+ticket for the wrong account. Voluntary enrolment and not retaining
+enrolment photographs address the privacy concerns raised by the same
+literature.
+
+Queue-management and re-identification studies show that maintaining a
+place in line requires more than issuing a number. Tracking can follow
+a person within one camera session, but a dropped track or a return to
+the zone calls for a stronger link to the existing queue record
+\cite{rrlcomp005deeplearningmulti,ye2022reid}. Appearance cues such as
+clothing and colour can help recover a track, yet they are unreliable
+for students in similar uniforms or across separate visits
+\cite{rrlcomp058fusingappearancespatio}. A Philippine campus queue system
+demonstrates the value of digital tickets and appointments but depends
+on user-initiated check-in \cite{concepcion2026smart}.
+\sysname{} joins camera-confirmed presence to a verified enrolled
+identity and one queue record, allowing automatic ticket assignment
+while avoiding a second ticket when the same student re-enters.
+
+Forecasting studies connect queue length, arrival rate, service pace,
+and the number of open counters to expected waiting time
+\cite{shortle2018fundamentals,little2008law}. Historical and live data
+can improve estimates when demand changes, but a model chosen in
+another service setting cannot be assumed accurate for the NCF cashier
+\cite{rrlcomp009waitingtimeprediction,rrlcomp069machinelearningprediction}.
+\sysname{} therefore uses cashier service times to calibrate a
+multi-counter queueing estimate, with a simpler regression fallback,
+and evaluates prediction error using MAE and MAPE. These forecasts
+turn the detected and identified queue into information students can
+use to plan their wait and staff can use to monitor service; their
+accuracy still needs checking against observed waits in regular
+cashiering operation.
 
 \section{Gap Bridged by the Study}
 \label{cr:gap}
 
-The literature reviewed shows strong individual contributions in queue
-monitoring, object detection, face recognition, and wait-time
-forecasting, but no existing study integrates these components into a
-single campus-service prototype for a Philippine higher education
-institution. Philippine HEI solutions, such as the web-based ticketing
-system of Concepcion et~al.~\cite{concepcion2026smart}, do not include
-passive camera-based arrival detection. Educational deployments of face
-recognition, such as the CCTV attendance system of Patel
-et~al.~\cite{patel2025classroomcctv}, record who was present rather than
-issue a service entitlement. And while the open-set requirement is well
-established in the recognition
-literature~\cite{scheirer2013openset,gunther2017opensetface}, it is
-ordinarily treated as a benchmark property rather than as an operating
-rule with a defined consequence when the system declines to answer.
-
-\sysname{} bridges this gap through a system that: (1)~establishes
-empirical baseline data on the current problems of manual queue
-management at NCF during busy periods, covering recorded wait times and
-reported user experience; (2)~identifies enrolled students at the queue
-zone from a face embedding and issues their queue number automatically,
-with no manual input from staff or students, where detection locates the
-person and recognition establishes which student they are; (3)~makes the
-open-set requirement operational by accepting an identification only when
-it clears an absolute similarity threshold \emph{and} leads the
-next-best candidate by a stated margin, so that an ambiguous face is
-referred to staff rather than resolved by the higher of two close scores;
-(4)~employs a multi-horizon wait-time prediction module whose accuracy is
-evaluated using MAE and MAPE; and (5)~assesses user satisfaction across
-system usability, reliability, and clarity dimensions, directly
-responding to each of the study's specific objectives.
+The reviewed literature leaves four linked gaps in campus service
+queues. Digital ticketing studies improve ordering but still depend on
+students to request or confirm a ticket, while person detection and
+tracking show who is present without identifying the enrolled student
+or preserving identity after a track is lost
+\cite{concepcion2026smart,terven2023yolo,ye2022reid}. Educational
+face-recognition studies establish identity for attendance rather than
+ticket issuance, and open-set rejection is often treated separately
+from what staff should do when a match is uncertain
+\cite{patel2025classroomcctv,scheirer2013openset,gunther2017opensetface}.
+Forecasting studies estimate waits but do not join those estimates to a
+camera-observed queue calibrated with NCF cashier service times
+\cite{rrlcomp009waitingtimeprediction,rrlcomp069machinelearningprediction}.
+\sysname{} addresses these gaps as one process: a queue-zone camera
+detects arrivals; consent-based face matching accepts only sufficiently
+distinct enrolled identities and refers uncertain cases to staff; the
+verified identity links arrival and re-entry to one queue record; and
+the system issues a ticket automatically while showing students their
+position and estimated wait and giving staff a live queue view. The
+study evaluates recognition accuracy, prediction error, and user
+satisfaction, while performance in regular cashiering operation remains
+to be verified.
 
 \section{Theoretical Paradigm}
 \label{sec:theoretical}
 
-The theoretical paradigm is anchored on the problem documented under
-Statement of the Problem No.~1: students in a campus service line cannot
-see how long they will wait or how many people are ahead of them, and
-staff see the line only by looking at it. \sysname{} rests on one main
-theory, which explains the waiting line itself, and three supporting
-theories, each of which explains one capability the system adds to that
-line: observing it, knowing who is in it, and anticipating how it will
-change. Figure~\ref{fig:theoretical-framework} shows how the four
-converge on the system.
+The study is anchored by four equally important theories: Queuing Theory
+as presented by Shortle et al. (2018)~\cite{shortle2018fundamentals},
+Computer Vision Theory as applied by Jocher et al. (2023)~\cite{jocher2023},
+Deep Face Recognition Theory as developed in ArcFace by Deng et al.
+(2019)~\cite{deng2019arcface}, and Forecasting Theory as described by
+Hyndman and Athanasopoulos (2021)~\cite{hyndman2021forecasting}. Together,
+they explain how \sysname{} observes a queue, identifies enrolled
+students, maintains the waiting line, and estimates when service will
+begin. Figure~\ref{fig:theoretical-framework} shows their relationships.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
-    every node/.style={align=center},
-    tag/.style={font=\footnotesize\bfseries\sffamily, text=black!70},
-    mainbox/.style={rectangle, draw=black, line width=1.2pt,
-                    text width=11.4cm, inner sep=9pt, font=\small},
-    supbox/.style={rectangle, draw=black, line width=0.9pt,
-                   text width=4.25cm, inner sep=7pt, font=\small},
-    centerbox/.style={rectangle, draw=black, line width=1.4pt,
-                      fill=black!6, text width=11.4cm, inner sep=11pt,
-                      font=\bfseries},
-    arr/.style={-{Latex[length=3mm]}, line width=1pt}
+    theory/.style={rectangle, rounded corners=3pt, draw=black!65,
+      fill=black!3, line width=0.8pt, text width=4.35cm,
+      minimum height=2.0cm, align=center, inner sep=5pt, font=\small},
+    system/.style={rectangle, rounded corners=3pt, draw=black!85,
+      fill=black!80, text=white, line width=0.8pt,
+      text width=4.35cm, minimum height=2.0cm, align=center,
+      inner sep=5pt, font=\bfseries},
+    arr/.style={-{Latex[length=2.6mm]}, draw=black!80,
+      line width=1pt, shorten <=1.5pt, shorten >=1.5pt}
   ]
-  \hyphenpenalty=10000
-  \exhyphenpenalty=10000
-  \node[mainbox] (qt) at (0, 6.9) {
-    {\large\textbf{Queuing Theory}}\\[3pt]
-    \textit{Shortle et al.\ (2018); Yifter et al.\ (2023)}\\[6pt]
-    Explains how arrivals, service capacity, and waiting lines behave.
-    The M/M/c model and Little's Law relate the arrival rate, the
-    service rate, and the number of open windows to queue length,
-    utilisation, and expected waiting time, the quantities a student
-    in line cannot currently see.
+  \node[theory] (fr) at (-3.25,3.1) {
+    \textbf{Deep Face}\\[-1pt]\textbf{Recognition Theory}\\[3pt]
+    {\footnotesize Deng et al. (2019)}\\[3pt]
+    Links detections to enrolled students.
   };
-  \node[tag, anchor=south] at ([yshift=4pt]qt.north) {MAIN THEORY};
-
-  \node[centerbox] (sys) at (0, 3.0) {
-    \sysname{}\\[4pt]
-    A Computer Vision-Based Smart Queue Management\\
-    and Predictive Service Delivery System
+  \node[theory] (cv) at (-3.25,0) {
+    \textbf{Computer Vision}\\[-1pt]\textbf{Theory}\\[3pt]
+    {\footnotesize Jocher et al. (2023)}\\[3pt]
+    Detects and tracks queue arrivals.
   };
-
-  \node[supbox, anchor=north] (cv) at (-5.4, 1.0) {
-    \textbf{Computer Vision Theory}\\[3pt]
-    \textit{Jocher, Chaurasia, and Qiu (2023)}\\[6pt]
-    Single-pass neural detection and multi-object tracking replace
-    manual observation of the line. They establish who is
-    \emph{present} in the queue zone, not who that person is.
-  };
-  \node[supbox, anchor=north] (fr) at (0, 1.0) {
-    \textbf{Deep Face Recognition Theory}\\[3pt]
-    \textit{Deng et al.\ (2019); Wang and Deng (2021)}\\[6pt]
-    Deep metric learning maps a face to an embedding in which one
-    person's faces lie close together, so an enrolled student can be
-    identified by similarity, and a stranger refused when no enrolled
-    face is clearly closest.
-  };
-  \node[supbox, anchor=north] (ft) at (5.4, 1.0) {
+  \node[theory] (ft) at (3.25,0) {
     \textbf{Forecasting Theory}\\[3pt]
-    \textit{Hyndman and Athanasopoulos (2021)}\\[6pt]
-    Future values are estimated from patterns in past observations,
-    and a forecast is judged by its error against what actually
-    happened, measured by MAE and MAPE.
+    {\footnotesize Hyndman and}\\[-1pt]
+    {\footnotesize Athanasopoulos (2021)}\\[3pt]
+    Predicts waits from queue and service data.
   };
-  \node[tag, anchor=north] at ([yshift=-6pt]fr.south) {SUPPORTING THEORIES};
+  \node[theory] (qt) at (-3.25,-3.1) {
+    \textbf{Queuing Theory}\\[3pt]
+    {\footnotesize Shortle et al. (2018)}\\[3pt]
+    Models arrivals, service, and waiting.
+  };
+  \node[system] (sys) at (3.25,-3.1) {\sysname{} System};
 
-  \draw[arr] (qt.south) -- (sys.north);
-  \draw[arr] (cv.north) -- (cv.north |- sys.south);
-  \draw[arr] (fr.north) -- (sys.south);
-  \draw[arr] (ft.north) -- (ft.north |- sys.south);
+  \draw[arr, rounded corners=3pt]
+    (fr.west) -- ++(-0.7,0) |- (cv.west);
+  \draw[arr, rounded corners=3pt] (fr.east) -| (ft.north);
+  \draw[arr] (cv.east) -- (ft.west);
+  \draw[arr] (cv.south) -- (qt.north);
+  \draw[arr] (qt.east) -- (sys.west);
+  \draw[arr] (ft.south) -- (sys.north);
   \end{tikzpicture}
-  \caption{Theoretical Paradigm of \sysname{}}
+  \caption{Four equally important theories supporting \sysname{}}
   \label{fig:theoretical-framework}
 \end{figure}
 
-\emph{Queuing Theory} is the main theory of the study. In its standard
-formulation~\cite{shortle2018fundamentals}, as recent studies of service
-queues continue to apply it~\cite{yifter2023modeling}, a waiting line is
-described by the arrival rate, the service rate, and the number of
-counters open; the M/M/c model and Little's Law relate these to queue
-length, utilisation, and waiting time. These are the quantities the
-baseline survey found students unable to see. Queuing theory therefore
-defines what \sysname{} must make visible, and its multi-server line is
-what the wait-time estimate simulates.
+\emph{Queuing Theory} explains the structure of the waiting line. The
+arrival rate, service rate, and number of open counters determine how
+many people wait and how long service may take
+\cite{shortle2018fundamentals,yifter2023modeling}. In \sysname{}, these
+relationships define the queue state and the service information that
+students and staff need to see.
 
-\emph{Computer Vision Theory} explains how the line is observed without
-a person watching it. Single-stage YOLO detectors locate every person in
-a frame in one pass of a neural network~\cite{jocher2023}, and
-multi-object tracking keeps one identity for each person across
-frames~\cite{zhang2022bytetrack}. In \sysname{} this layer establishes
-only that a person is present in the queue zone, not who the person is.
+\emph{Computer Vision Theory} explains how that queue state is observed.
+YOLO-based detection locates people in camera frames~\cite{jocher2023},
+and tracking maintains their presence across frames
+\cite{zhang2022bytetrack}. Its connection to Queuing Theory is the
+camera-derived arrival and occupancy data; its connection to
+Forecasting Theory is the live queue state used to update wait
+estimates.
 
-\emph{Deep Face Recognition Theory} explains how an enrolled student is
-recognised. Deep metric learning maps each face to an embedding in which
-photographs of the same person lie close together; ArcFace adds an
-angular margin between identities so that two embeddings can be compared
-by their cosine~\cite{deng2019arcface}, and recent surveys identify such
-margin-based losses as the basis of current face
-recognition~\cite{wang2021deepfacesurvey}. The theory explains why a
-similarity score is meaningful but not when it is high enough to act on,
-especially when the person at the camera may not be enrolled; the
-threshold-and-margin rule this study contributes answers that question
-(Statement of the Problem No.~2).
+\emph{Deep Face Recognition Theory} explains how a detected person can
+be linked to an enrolled student. ArcFace embeddings make identity
+comparison possible~\cite{deng2019arcface}, while the system's
+threshold-and-margin rule rejects uncertain matches. Its connection to
+Computer Vision Theory is feedback from identification to the detected
+track; its connection to Forecasting Theory is the verified ticket and
+queue position used when estimating that student's wait.
 
-\emph{Forecasting Theory} explains how the line is anticipated rather
-than only reported. Future values are estimated from structure in past
-observations, and a forecast is judged by comparing it with what
-actually happened~\cite{hyndman2021forecasting}, using the Mean Absolute
-Error and the Mean Absolute Percentage Error applied under Statement of
-the Problem No.~3.
+\emph{Forecasting Theory} uses observed queue conditions and past
+service times to estimate future waits~\cite{hyndman2021forecasting}.
+\sysname{} evaluates these estimates using MAE and MAPE. Only Queuing
+and Forecasting connect directly to the system in
+Figure~\ref{fig:theoretical-framework}.
 
-Together, queuing theory states what the line needs to show, computer
-vision establishes who is present, face recognition establishes which of
-them are enrolled students entitled to a number, and forecasting
-estimates how long each will wait. Their outputs reach users through the
-staff dashboard, the mobile application, and the display board, which
-are assessed under Statement of the Problem No.~4.
-
-\section{Conceptual Paradigm}
+\section{Conceptual Framework}
 \label{sec:conceptual-framework}
 
-The conceptual paradigm follows the Input-Process-Output-Outcome (IPOO)
-model. It traces how the camera feed, the students who have enrolled and
-asked to be queued, and the staff at the counter are turned by \sysname{}
+The conceptual paradigm follows the enhanced system paradigm, also known
+as the Input-Process-Output-Outcome (IPOO) model. It traces how the
+camera feed, the students who have enrolled and asked to be queued, and
+the staff at the counter are turned by \sysname{}
 into a queue that both sides can see.
 Figure~\ref{fig:conceptual-framework} arranges the four stages and the
 feedback that returns from the outcome to the input.
@@ -1177,9 +1109,16 @@ feedback that returns from the outcome to the input.
   \draw[arr] (pr.east)  -- (out.west);
   \draw[arr] (out.east) -- (oc.west);
 
-  % Feedback: from the outcome back to the input, beneath the columns
-  \draw[arr, dashed] (oc.south) -- ++(0,-0.75) -| (in.south)
-    node[pos=0.25, below, font=\footnotesize\sffamily]
+  % Solid feedback path from outcome to input, with dashed branches.
+  \coordinate (fbRight) at ([yshift=-0.75cm]oc.south);
+  \coordinate (fbLeft) at (fbRight -| in.south);
+  \coordinate (fbProcess) at (fbRight -| pr.south);
+  \coordinate (fbOutput) at (fbRight -| out.south);
+  \draw[arr] (oc.south) -- (fbRight) -- (fbLeft) -- (in.south);
+  \draw[arr, dashed] (fbProcess) -- (pr.south);
+  \draw[arr, dashed] (fbOutput) -- (out.south);
+  \path (fbLeft) -- (fbRight)
+    node[midway, below, font=\footnotesize\sffamily]
     {FEEDBACK: service times, measured waits, window changes, and staff decisions};
   \end{tikzpicture}
   \caption{Conceptual Paradigm of \sysname{}}
@@ -1216,7 +1155,9 @@ the queue reflect the office as it is operating.
 \section{Statement of the Problem}
 \label{cr:sop}
 
-The study is guided by the following research problems:
+The study developed a computer vision-based queueing and predictive
+service delivery system. Specifically, it answered the following
+questions:
 \begin{enumerate}
   \item What are the current problems with the manual queue management
         process during busy periods, regarding wait times and
@@ -1240,60 +1181,61 @@ The study is guided by the following research problems:
 
 The following assumptions delimit the proposed evaluation:
 
-\textbf{Camera visibility and queue-zone coverage.} The camera covers the
+\begin{enumerate}
+\item \textbf{Camera visibility and queue-zone coverage.} The camera covers the
 queue zone with enough resolution and lighting for YOLO to detect the
 people standing in it and for their faces to be detected and recognised
 at queue-zone distance, under the lighting and crowd levels typical of
 NCF service areas.
 
-\textbf{Stable tracking.} Person tracking keeps each person's identity
+\item \textbf{Stable tracking.} Person tracking keeps each person's identity
 stable for as long as they stand in the queue zone, so that their face
 can be captured and matched once, and a student who briefly leaves and
 returns can be recognised again by face.
 
-\textbf{Student participation.} Students who want a system-issued queue
+\item \textbf{Student participation.} Students who want a system-issued queue
 number have an Android phone and an NCF Gbox account, enrol their face
 voluntarily through the mobile application, and ask to be queued before
 they reach the queue zone.
 
-\textbf{Representative enrolment.} A student's enrolment photographs
+\item \textbf{Representative enrolment.} A student's enrolment photographs
 reflect how they look when they queue; a large change in appearance, such
 as a face covering not worn at enrolment, may lead the system to refer
 them to staff rather than recognise them.
 
-\textbf{Network availability.} The service office has a working internet
+\item \textbf{Network availability.} The service office has a working internet
 connection to the cloud-hosted backend during the evaluation period,
 since recognition and queue-number issuance depend on it.
 
-\textbf{Usefulness of prediction outputs.} The implemented prediction
+\item \textbf{Usefulness of prediction outputs.} The implemented prediction
 models generate forecasts that are actionable and sufficiently accurate
 for staff scheduling and counter management decisions, with accuracy
 assessed using MAE and MAPE in Chapter 3.
 
-\textbf{Ticket rendering.} The ticket record remains the same whether
+\item \textbf{Ticket rendering.} The ticket record remains the same whether
 it is printed on thermal paper or rendered as a PDF: both outputs carry
 the queue number, short code, QR link, and JWT used for status
 checking.
 
-\textbf{Staff capability and system adoption.} Service staff and
+\item \textbf{Staff capability and system adoption.} Service staff and
 administrators possess basic digital literacy to operate the web
 dashboard and interpret the system's outputs.
+\end{enumerate}
 
 \section{Scope and Delimitation}
 \label{sec:scope}
 
-This section describes the boundaries of the \sysname{} study, organized
-according to its introduction, scope, and limitations.
+The study aimed to develop and evaluate
+\sysname{}, a computer vision-based smart queue management and
+predictive service delivery system for the NCF cashiering office.
+Specifically, it sought to document problems with the current queue,
+identify enrolled students and issue queue numbers without manual
+input, estimate waiting time from service data, and assess users'
+satisfaction with the system's usability, reliability, and clarity.
+These objectives define the functions built and the evidence collected
+in this study.
 
-\textbf{Introduction.} \sysname{} is a camera-assisted queue management
-prototype developed and evaluated for one NCF service-office setting in
-Naga City, Philippines. It addresses the specific problem of manual,
-observation-based queue handling in a campus service office by combining
-automated person detection, face-based identification of enrolled
-students, queue-number assignment, ticket generation, and wait-time
-prediction in a single prototype system.
-
-\textbf{Scope.} The study covers the development and evaluation of the
+The study covers the development and evaluation of the
 \sysname{} prototype in the selected NCF service office. The build
 includes the YOLOv8n detection pipeline, self-service face enrolment and
 ArcFace-based identification of enrolled students, face-based re-entry
@@ -1311,7 +1253,33 @@ is meant to be printed through a thermal printer. During evaluation, it
 is rendered as a PDF so the queue number, short code, QR link, and JWT
 validation can be checked without relying on printer availability.
 
-\textbf{Limitations.} The present build uses one camera-defined queue
+\sysname{} requires a working internet connection. Its backend,
+database, cache, and ticket storage are cloud-hosted, and the detector
+in the office must reach the backend for every recognition and every
+queue number issued; if the connection fails, recognition and number
+issuance stop until it returns. Offline operation is outside the scope
+of this build. The user evaluation is limited to a supervised
+trial session held before the final defense, not a semester of regular
+operation, and the trial was conducted on a test installation on the
+NCF campus rather
+than at the cashiering office itself.
+
+\label{cr:gb-scope}The wait-time estimate shown to students is produced by a queueing
+model of the line calibrated on the cashier's own transaction log, with
+a regression on the number of people ahead as its benchmark and fallback. A Gradient Boosting predictor was also
+trained on the historical cashiering log and evaluated offline (MAE 2.35
+minutes on held-out dates), but it is not part of the deployed system.
+On the available data, learned models did not predict waits better than
+the simpler rule based on the number of people ahead; the planned
+runtime calibration of the Gradient Boosting output, using the day's
+service speed, the previous day's wait at the same hour, and recent
+prediction error, was not implemented; and loading the model's
+libraries would use about 100~MB of the backend's 512~MB of memory.
+Whether a learned model can improve on the queueing model is left to
+future work, once the system's own log of measured waits is large enough to
+train and test one (Section~\ref{sec:recommendations}).
+
+The present build uses one camera-defined queue
 zone and one selected service office. It excludes multi-zone and
 multi-department operation, and no priority queue is implemented in the
 system; every queue entry is served in ordinary queue order without
@@ -1324,17 +1292,6 @@ whether a face belongs to a live person, so it cannot distinguish a
 student from a photograph of that student. The build also excludes
 direct links to the Campus Management System or Student Information
 System and IoT inputs other than the camera feed and ticket printer.
-
-\sysname{} requires a working internet connection. Its backend,
-database, cache, and ticket storage are cloud-hosted, and the detector
-in the office must reach the backend for every recognition and every
-queue number issued; if the connection fails, recognition and number
-issuance stop until it returns. Offline operation is outside the scope
-of this build. The user evaluation is limited to a supervised
-trial session held before the final defense, not a semester of regular
-operation, and the trial was conducted on a test installation on the
-NCF campus rather
-than at the cashiering office itself.
 
 \label{cr:trc-scope}The face check at the camera also bounds what \sysname{} changes about
 the line. A student who has asked for a number must still stand in the
@@ -1354,21 +1311,6 @@ camera is listed among the recommendations
 (Section~\ref{sec:recommendations}). Other services the TRC mentioned,
 such as a document-request organizer for the Registrar, are also outside
 the scope.
-
-\label{cr:gb-scope}The wait-time estimate shown to students is produced by a queueing
-model of the line calibrated on the cashier's own transaction log, with
-a regression on the number of people ahead as its benchmark and fallback. A Gradient Boosting predictor was also
-trained on the historical cashiering log and evaluated offline (MAE 2.35
-minutes on held-out dates), but it is not part of the deployed system.
-On the available data, learned models did not predict waits better than
-the simpler rule based on the number of people ahead; the planned
-runtime calibration of the Gradient Boosting output, using the day's
-service speed, the previous day's wait at the same hour, and recent
-prediction error, was not implemented; and loading the model's
-libraries would use about 100~MB of the backend's 512~MB of memory.
-Whether a learned model can improve on the queueing model is left to
-future work, once the system's own log of measured waits is large enough to
-train and test one (Section~\ref{sec:recommendations}).
 
 \section{Significance of the Study}
 
@@ -1427,6 +1369,11 @@ its embedding.
 number to the window held by that staff account. In the optional
 automatic mode, the system calls numbers to free windows itself.
 
+\textbf{Computer Vision-Based System.} The part of \sysname{} that uses a
+camera, YOLOv8n person detection, ByteTrack tracking, and face
+embeddings to confirm a person's presence in the queue zone and
+identify enrolled students under the threshold-and-margin rule.
+
 \textbf{Data Retention Policy.} The rule that limits how long student
 data stays in the system. An account with no sign-in or queue request for
 one year is archived, which deactivates it and erases its face
@@ -1458,6 +1405,17 @@ cashier's paper Payment Slip, on which the student states what they are
 paying and the amount of each line; the lines and the TOTAL are shown to
 the cashier when the student is called.
 
+\textbf{Predictive Service Delivery.} The use of the current queue state
+and measured cashier service times to estimate and communicate when a
+student's turn is likely to occur, helping students plan their wait and
+staff monitor upcoming demand.
+
+\textbf{Predictive Service Delivery System.} A queue management platform
+that forecasts likely service times from local operational data and
+shows those forecasts in student and staff interfaces. \sysname{}
+implements this with a queueing model calibrated to NCF cashier service
+times and a regression fallback.
+
 \textbf{Presence Confirmation.} The check that a detected person is
 standing in the queue rather than passing by: the centre of their box
 must stay inside the queue zone for 20 updates with a motion test, or,
@@ -1467,9 +1425,22 @@ once their face is captured, for one second with three face updates.
 shows the active queue and announces each call by voice, using the
 browser's built-in speech synthesis.
 
+\textbf{QueuEx.} The computer vision-based smart queue management and
+predictive service delivery prototype developed in this study for the
+NCF cashiering office. It combines voluntary face enrolment,
+camera-confirmed arrival, automatic queue-number assignment, a student
+mobile client, a staff dashboard, and wait-time estimates. It was
+evaluated on a supervised campus test installation.
+
 \textbf{Queue Zone.} The rectangular region of the camera frame, set by
 four pixel coordinates, inside which a person must stand to be counted
 in the queue.
+
+\textbf{Smart Queue Management System.} The integrated queue service that
+records a student's request, issues a number after confirmed identity
+and presence, maintains queue order, and lets staff call, complete, or
+skip numbers while students follow their position and turn in the
+mobile client.
 
 \textbf{Threshold-and-Margin Decision Rule.} The two-part test every
 face match must pass: the similarity to the best-matching enrolled
@@ -1491,17 +1462,17 @@ the camera frames.
 % ============================================================
 \chapter{Methodology}
 
-Chapter~2 sets out how the \sysname{} prototype was built and evaluated
-for the selected NCF service office. The chapter covers
-the research design, respondents and locale, sampling procedure, data
+This section describes how the \sysname{} prototype was built and
+evaluated for the selected NCF service office. It covers the research
+design, respondents and locale, sampling procedure, data
 gathering, research instruments, questionnaire validation, ethical
 safeguards, statistical treatment, system architecture, development
 process, and testing plan.
 
 \section{Research Design}
 
-The research design has two linked parts. The developmental part covers
-the construction of \sysname{}; the evaluation part checks how the
+This study employs a developmental-evaluative design. The developmental
+part covers the creation of \sysname{}; the evaluation part checks how the
 prototype behaves in a supervised trial. Quantitative evidence
 comes from the system's own logs, offline tests on photographs of known
 identity, manual observation of cashier transactions, a load test, and
@@ -1554,12 +1525,15 @@ each group is reported with the results in Chapter~3.
 \section{Sample and Sampling Technique}
 \label{cr:sampling}
 
-This study uses total enumeration for cashier staff and convenience
-sampling for students, adapted to the supervised trial session in which
-the system is evaluated. Sampling is adapted to the size and role of
-each group rather than applying one procedure to both, so that the
-evaluation includes the operational perspective of staff and the user
-experience of students.
+This study uses total enumeration by inviting all eligible cashier staff
+and convenience sampling for students. The sample size for each activity
+was computed from the respondents whose data were analyzed: the
+supervised evaluation included 20 students and 8 staff ($20+8=28$), the
+baseline survey included 83 students and 7 staff ($83+7=90$), and the
+separate user acceptance test included 79 students ($n=79$). These
+counts are reported separately because the activities used different
+procedures and questionnaires. No target sample size was calculated
+with Slovin's formula under the shortened evaluation protocol.
 
 \textbf{Service staff.} Because the population of staff directly
 involved in queue-based transactions in the selected service office is
@@ -1607,171 +1581,51 @@ below 18 is thanked for their interest and not enrolled.
 \section{Data Gathering Procedure}
 \label{sec:datagathering}
 
-Data gathering is divided into three phases so that the manual
-baseline, live system behavior, and user feedback are not mixed
-together prematurely. The sequence also makes it possible to compare
-what staff normally do, what \sysname{} records during use, and what
-participants report after using the prototype.
+Data were gathered through a baseline assessment, a supervised system trial, a post-trial survey, and a separate user acceptance test (UAT).
 
-\textbf{Phase 1: Setup and Operational Baseline.} Before the trial, the
-camera placement, queue-zone calibration, counter configuration, and
-initial seed value for the average service time are set. The seed value
-is used by the prediction service until staff have finished enough
-transactions for the live service-time average
-(Section~\ref{subsec:service-time}) to follow the office's own pace. The existing manual process was observed directly: 166 cashier
-transactions at Windows~3, 4, and~5 were recorded by manual observation
-on 8, 9, and 22 September 2026, as described at the end of this
-section. The cashier staff were consulted during this data collection
-and were invited to take part in the evaluation. The baseline questionnaire described in
-Section~\ref{sec:instrument} was administered online through shared
-questionnaire links, to staff from 16 to 23 September 2026 and, in its
-revised student form, to students on 3 October and from 11 to 16
-November 2026; because \sysname{} was not deployed at the office, the
-students' answers still describe the current process. Its results
-answer Statement of the Problem No.~1. These baseline accounts establish
-the reference against which the \sysname{}-mediated process is
-compared.
+\textbf{Phase 1: Setup and baseline.} The researchers configured the camera, queue zone, serving windows, and initial average service time. They manually recorded 166 cashier transactions at Windows 3, 4, and 5 on 8, 9, and 22 September 2026. An online survey documented the existing kiosk-and-display process. Seven staff responded from 16 to 23 September; the revised student form received submissions on 3 October and from 11 to 16 November. After invalid or unconfirmed submissions were excluded, 83 student responses were analysed. \sysname{} had not been deployed at the cashiering office, so the baseline responses describe the existing process.
 
-\textbf{Phase 2: Supervised Trial and Performance Logging.} After alpha
-testing (Section~2.10), the system was operated in a supervised trial.
-It was not deployed at the cashiering office; the trial was conducted on
-a test installation of the camera, detector, and queue zone on the NCF
-campus, with
-volunteer students asking to be queued from the mobile application and
-standing in the camera's queue zone. Throughout its operation
-the system
-automatically logs every detection event, recognition decision, queue
-assignment, ticket issuance, prediction output, and dashboard action,
-with timestamps. These records are the source of the live results for
-Statement of the Problem No.~2. The original design added a second
-stream: an independent observer keeping a manual ground-truth log of
-each actual queue entrant, each re-entry, and each actual wait. That log
-was not kept, so the live results are the system's own record rather
-than measurements against an observer. The measures that depend on it
-are defined in Section~2.7 and are recommended for the evaluation
-proposed in \S\ref{sec:recommendations}.
+\textbf{Phase 2: Supervised trial.} The prototype was tested on an NCF campus installation rather than at the cashiering office. Volunteer students used the mobile application and stood in the camera's queue zone. The system logged detections, face-recognition decisions, queue assignments, tickets, predictions, and staff dashboard actions. No independent observer log of actual entrants, re-entries, or waits was kept; live results therefore come from the system's records.
 
-\textbf{Phase 3: Post-Trial Survey.} After the supervised
-trial, the questionnaire in Section~2.5 was administered through an
-online form to the respondent groups identified in Section~2.3;
-students answered from 25 to 28 September 2026. The cashier staff
-answered on 27 and 28 September 2026, after a short hands-on session
-with the staff dashboard. The form collects
-no names, and responses are analyzed in aggregate. The original design also invited a subset of respondents to
-a short semi-structured interview. The interviews were not conducted,
-so the open-ended questions in Section~IV of the questionnaire are the
-only qualitative evidence from users of the system.
+\textbf{Phase 3: Post-trial survey.} After supervised use, 20 students answered the user-evaluation questionnaire from 25 to 28 September 2026. Eight staff answered on 27 and 28 September after a short dashboard session. The anonymous responses were analysed in aggregate. Planned follow-up interviews were not conducted; open-ended questionnaire answers provide the qualitative feedback.
 
-\textbf{Phase 4: User Acceptance Testing.}\label{cr:uat} After the features added for
-the final defense were completed, a user acceptance test (UAT) was
-held with students in two sessions on the NCF campus, conducted by
-the BS Computer Science researchers together with a BS Information
-Systems student. In each, the researchers presented the
-system with a diorama of the cashiering office and explained how it
-works, and students with Android phones then used the mobile
-application (signing in with Gbox, giving consent, registering their
-faces, and joining the queue with the payment-slip form) while the
-others watched. On 16~November~2026 the session time was limited, so
-the queue-zone detector was not run and the camera step was shown only
-on the diorama. The problems found that day were fixed, and on
-17~November~2026 the complete system was run with the camera, which
-issued numbers to the students who went through it. Every student then
-answered the UAT questionnaire (Appendix~\ref{app:uat}), a revision of
-the user-evaluation questionnaire whose statements name the steps of the
-system. The system's own log for each session (accounts created, face
-signatures saved, face sign-ins, and numbers issued with their timing)
-was examined alongside the answers. Cashier staff did not take part in
-the UAT. The results are evaluated by a statistician, whose report
-accompanies the results chapter.
+\textbf{Phase 4: User acceptance test.}\label{cr:uat} On 16 and 17 November 2026, 79 students used or observed the revised system and answered the UAT questionnaire. The camera step was demonstrated on a diorama on 16 November because the session was limited; the full camera-based process ran on 17 November. System logs were checked alongside the questionnaire responses. No cashier staff took part, and a statistician evaluated the results.
 
-\textbf{Shortened evaluation protocol.} The original design allowed at
-least two weeks of regular operation before the user evaluation, a
-separate pilot of 10 to 15 respondents before the main survey, a
-student sample sized by Slovin's formula, content validation of the
-questionnaire by three expert raters, an independent observer's
-ground-truth log, and follow-up interviews. The time available before
-the final defense did not allow these, so the protocol was shortened in
-six ways, each reported here rather than left implicit. First, the two
-weeks of regular operation at the cashiering office are replaced by
-supervised trial use of the system on a test installation on the NCF
-campus, and the
-questionnaire is answered immediately afterwards.
-Second, the separate pilot is replaced by Cronbach's alpha computed on
-the evaluation responses themselves. Third, the student sample consists
-of the volunteers who complete the trial rather than a Slovin-sized
-sample. Fourth, the content validation by expert raters was not carried
-out: no rater reviewed the items and no Content Validity Index was
-computed. Fifth, the independent observer's ground-truth log was not
-kept. Sixth, the follow-up interviews were not conducted. The
-consequences for interpretation are direct. The results for Statement
-of the Problem No.~4 describe users' first experience of \sysname{}
-under supervision, not their satisfaction after sustained daily use,
-and they rest on items that were checked for internal consistency but
-not reviewed by experts. The live results for Statement of the Problem
-No.~2 are the system's own record, which is why recognition accuracy is
-measured offline on photographs of known identity
-(Section~\ref{subsec:heldout-accuracy}). All results are reported with
-these qualifications.
-
-\textbf{Change to the Statement of the Problem No.~3 evaluation.} The
-original design measured prediction accuracy during live operation, by
-comparing the system's estimates at the current, 5-minute, 15-minute,
-and 30-minute horizons with stopwatch waits. That comparison requires
-the system to be running at the counter while an observer times each
-student, and the time available before submission did not allow it. It
-is replaced by three evaluations, each reported in
-Section~\ref{sec:sop3-results}. The first is the date-based test of the
-Gradient Boosting predictor on the historical cashiering log
-(Section~\ref{sec:ml-training-protocol}). The second uses 166
-transactions recorded by manual observation at Windows~3, 4, and~5 on
-8, 9, and 22 September 2026. For each transaction the observer recorded
-the ticket number, the time the ticket was issued, the time service
-started, the time it ended, and the serving window. Waiting time is the
-interval from ticket issuance to the start of service. The third scores
-the deployed estimator, which works from who is at each window and since
-when: on lines replayed from the 511 service times of the October 2026
-cashier log, and on the system's own backend code run against those
-service times. The results describe how accurately wait time can be
-predicted from the information the system uses; no result is reported
-per prediction horizon.
+The final protocol was shorter than planned: there was no two-week office deployment, separate pilot, Slovin-sized sample, expert content validation, observer ground-truth log, or follow-up interview. Internal consistency was calculated from the evaluation responses. Thus, the user ratings reflect first supervised use, and live logs do not independently establish recognition accuracy. Wait-time accuracy was instead assessed with a date-based test of the Gradient Boosting predictor, the 166 observed transactions, and replay tests using 511 service times from the October 2026 cashier log. No accuracy result is reported separately for each prediction horizon.
 
 \section{Research Instrument}
 \label{sec:instrument}
 
-Five instruments provide the evidence for the study: the \sysname{}
-operational log, the manual observation record of cashier transactions,
-a researcher-made baseline questionnaire, a researcher-made Likert
-questionnaire for the user evaluation, and its revision for the user
-acceptance test. The operational log and
-observation record are described with the system performance results in
-Section~\ref{sec:sop2-results}.
+The study used five instruments:
+\begin{enumerate}
+  \item the \sysname{} operational log, which recorded system events;
+  \item the manual observation record of cashier transactions;
+  \item a researcher-made baseline questionnaire on the current queue process;
+  \item a researcher-made post-trial user-evaluation questionnaire; and
+  \item a revised questionnaire for the user acceptance test (UAT).
+\end{enumerate}
+The operational log and observation record provided performance data.
+The questionnaires gathered respondents' accounts of the existing queue
+and their evaluations of the prototype.
 
-\textbf{Baseline questionnaire.} A separate researcher-made
-questionnaire addresses Statement of the Problem No.~1 and describes
-the current process. It exists in two forms against a shared five-point
-scale, because the two groups experience the queue from opposite sides:
-the staff form asks about running the queue, and the student form about
-waiting in it. Each form contains fourteen problem statements in two
-sections: seven on perceived problems with wait-time and seven on
-perceived problems with user experience. Every problem statement is
-worded as a problem, so agreement indicates that the problem is present;
-only the agreement half of Table~\ref{tab:likert} is applied to them,
-since its quality half inverts the meaning of a problem statement. The
-staff form ends with an open-ended question on the biggest problem. The
-revised student form adds a screening question, questions on how the
-student currently gets a number and learns of their turn, how long they
-wait, and what the current system shows; four favourably worded
-statements on the current display and announcements, interpreted with
-the quality half of Table~\ref{tab:likert}; and choice questions on the
-most frustrating part of the process, the features they would like, and
-face registration. Its
-internal consistency is tested with Cronbach's alpha computed on all
-respondents as one group, students and staff together, for each section,
-and the coefficients are reported with
-the results in Chapter~3. The staff form also records tenure and how often the respondent handles the
-queue; the student form records year level, frequency of use, and
-familiarity with mobile applications and kiosks. The
-full instrument appears in Appendix~\ref{app:sop1-questionnaire}.
+\textbf{Baseline questionnaire.} This questionnaire documented problems
+with the existing kiosk-and-display process for Statement of the Problem
+No.~1. It had separate staff and student forms. Each form contained seven
+statements about wait-time problems and seven about user-experience
+problems, rated on a five-point agreement scale. Agreement indicated
+that the respondent experienced or observed the stated problem.
+
+The staff form also asked about tenure, how often staff handled the
+queue, and the biggest problem they encountered. The revised student
+form included screening and profile questions, current queueing
+practices, waiting and display experiences, desired features, and views
+on face registration. It also had four positively worded statements
+about the current display and announcements; these were interpreted
+separately from the problem statements. Internal consistency was
+assessed with Cronbach's alpha: the two problem sections used the 90
+valid staff and student responses, while the four display items used
+the 83 student responses. The staff form and student-form screenshots
+appear in Appendix~\ref{app:sop1-questionnaire}.
 
 \textbf{Likert-scale questionnaire.} A second questionnaire is
 structured into three dimensions that correspond directly to Statement
@@ -1959,7 +1813,7 @@ background process in the backend checks every account once a day.
         office's service statistics with the link to the student
         removed.
 \end{enumerate}
-A student who signs in while archived is restored and must enrol a face
+  A student who signs in while archived is restored and must enrol a face
 again before being recognised. Staff can apply either stage to any
 account at any time from the dashboard's Data Retention page, for example
 to a batch of graduating students, so that graduates do not have to wait
@@ -2704,8 +2558,7 @@ the backend, a track-management step gives back the original identifier
 to a person who briefly left the frame and removes duplicate entries of
 one person.
 
-\vspace{0.5em}
-\noindent\rule{\linewidth}{0.8pt}
+\algdivider
 
 \noindent\textbf{\underline{Algorithm 1: Person Detection and Tracking}}
 
@@ -2723,11 +2576,11 @@ backend with any new face embeddings
         score $\text{conf}$, and track identifier $\mathrm{tid}$:
   \item \quad \textbf{IF} $d$ has no $\mathrm{tid}$ \textbf{AND}
         $\text{conf} < c_{\mathrm{det}}$ \textbf{THEN} skip $d$
-  \item \quad \textbf{COMPUTE} $A = (x_2-x_1)(y_2-y_1)$ and
+  \item \hspace*{2em}\textbf{COMPUTE} $A = (x_2-x_1)(y_2-y_1)$ and
         $f = A/(W_fH_f)$
   \item \quad \textbf{IF} $A < A_{\min}$ \textbf{OR} $f > f_{\max}$
         \textbf{THEN} skip $d$ (Gates~1 and~2)
-  \item \quad \textbf{APPEND} $d$ to $\mathcal{D}_{\mathrm{ok}}$
+  \item \hspace*{2em}\textbf{APPEND} $d$ to $\mathcal{D}_{\mathrm{ok}}$
   \item \textbf{REMOVE} from $\mathcal{D}_{\mathrm{ok}}$ every box that
         duplicates a kept one, with $\mathrm{IoU} > \tau_{\mathrm{nms}}$
         or a centre distance below $f_{\mathrm{nms}}$ times the mean
@@ -2793,8 +2646,7 @@ student is served, nobody new is confirmed where that student stood,
 unless the student has asked for another number. A confirmed person
 waits as \emph{pending link}; no number is issued at this stage.
 
-\vspace{0.5em}
-\noindent\rule{\linewidth}{0.8pt}
+\algdivider
 
 \noindent\textbf{\underline{Algorithm 2: Presence Confirmation}}
 
@@ -2845,8 +2697,7 @@ whose number has just been served may ask again and is matched at once,
 without leaving the camera's view. The same rule restores a person who
 briefly left the view to their original number.
 
-\vspace{0.5em}
-\noindent\rule{\linewidth}{0.8pt}
+\algdivider
 
 \noindent\textbf{\underline{Algorithm 3: Face-Based Identity Validation
 and Number Issuance}}
@@ -2898,8 +2749,7 @@ regression on the number of people ahead is kept as a fallback, and
 every issued number records its estimate so that it can be compared
 with the real wait.
 
-\vspace{0.5em}
-\noindent\rule{\linewidth}{0.8pt}
+\algdivider
 
 \noindent\textbf{\underline{Algorithm 4: Wait-Time Estimation}}
 
@@ -3071,10 +2921,11 @@ to keep the model stable on the reconstructed wait-time target and to
 avoid overfitting to short timestamp gaps.
 
 \textbf{Evaluation Protocol.} The selected model is evaluated on the
-date-based held-out test set using MAE, RMSE, MAPE, and $R^2$. MAE and
-RMSE are treated as the primary metrics because reconstructed waits can
-be short, making percentage-based error unstable. MAPE is still
-reported for transparency but is interpreted cautiously.
+date-based held-out test set using MAE and MAPE, as specified in
+Statement of the Problem No.~3, with RMSE and $R^2$ (the coefficient of
+determination) as supplementary measures. MAPE is interpreted
+cautiously because short reconstructed waits can inflate percentage
+errors; MAE and RMSE express error in minutes.
 
 \textbf{Integration Plan and Outcome.} The plan was to serialize the
 trained model with \texttt{joblib}, load it in the FastAPI backend at
@@ -3263,39 +3114,15 @@ not tested.
 % ============================================================
 \chapter{Results and Discussions}
 
-This chapter presents, analyses, and interprets the results for each
-Statement of the Problem and for the user acceptance test, then
-summarizes the findings and states the conclusions and recommendations
-that follow from them.
-
-\section{Presentation, Analysis, and Interpretation of Data}
+\section{Current Problems with the Manual Queue Management Process}
 \label{sec:results-data}
-
-% ----------------------------------------------------------------
-% 3.1.1  SOP #1 — Current limitations of manual queue management
-% ----------------------------------------------------------------
-\subsection{Current Problems with the Manual Queue Management Process}
 \label{sec:sop1-results}
 
-This section addresses Statement of the Problem No.~1: \emph{What are
-the current problems with the manual queue management process during
-busy periods, regarding wait times and user-experience?} The findings
-are drawn from the baseline survey of Phase~1 of the data-gathering
-procedure described in Section~\ref{sec:datagathering}, using the
-instrument described in Section~\ref{sec:instrument}.
-
-Ninety respondents are analysed: 83 students and 7 staff members of the
-service office. The staff answered the staff form from 16 to 23
-September 2026. The students answered the student form, revised to add
-questions on current queueing practice, the current display, and face
-registration, on 3 October and from 12 to 16 November 2026. Because
-\sysname{} was not deployed at the cashiering office, every respondent
-describes the current kiosk-and-display process. Of 155 student
-submissions, 72 were excluded before analysis: 50 identical submissions
-made one second apart on 11 November, which could not have been
-completed by separate respondents; 2 whose consent field did not record
-agreement; and 20 from 3 October that gave the same eighteen ratings in
-the same order and could not be confirmed as separate respondents.
+A total of 90 respondents were included in the baseline survey: 83
+students and 7 staff members of the service office. Of the 155 student
+submissions, 72 were excluded before analysis: 50 were identical
+submissions made one second apart, 2 lacked recorded consent, and 20
+could not be confirmed as responses from separate individuals.
 
 Among the staff, 6 handle queue transactions daily and 4 have done so
 for one to three years. Among the students, 45 ($54.2\%$) are in third
@@ -3327,10 +3154,10 @@ to 5 (Strongly Agree); the sample variance of each item was taken across
 the ninety respondents; each respondent's seven ratings in the section
 were summed and the sample variance of those sums was taken; and the
 values were substituted into Equation~\ref{eq:cronbach_alpha}. For the
-wait-time section, the sum of the seven item variances was $2.794257$
-and the variance of the summed scores was $8.979276$, giving
-$\alpha = (7/6)(1 - 2.794257/8.979276) = 0.803612$, reported as
-$0.804$; the other sections were computed in the same way.
+wait-time section, the sum of the seven item variances was $2.79$ and
+the variance of the summed scores was $8.98$, both rounded to two
+decimal places. Using the unrounded variances gave $\alpha = 0.804$;
+the other sections were computed in the same way.
 
 Both sections are reliable: wait-time ($\alpha = 0.804$) and user
 experience ($\alpha = 0.942$). The four statements on the current display, which
@@ -4234,13 +4061,14 @@ training rows and 6,088 test rows. The training period covered
 May~24,~2023 to January~20,~2026, and the test period covered
 January~21,~2026 to May~4,~2026. On the test set, the Gradient
 Boosting model obtained MAE~=~2.3512 minutes, RMSE~=~4.0858 minutes,
-MAPE~=~80.74\%, and $R^2=-0.0349$. The MAE and RMSE are used as the
-main accuracy indicators, while MAPE is reported with caution because
-short reconstructed waits inflate percentage error. The negative $R^2$
-means that, on the test dates, the model's squared error was slightly
-larger than that of predicting the test-period average for every
-record. Although the model's inputs included an estimate of the number
-of people ahead, the log records neither when each student joined the
+MAPE~=~80.74\%, and $R^2=-0.0349$. MAE and MAPE address Statement of the
+Problem No.~3, although MAPE is interpreted cautiously because short
+reconstructed waits inflate percentage errors. RMSE and $R^2$ are
+supplementary measures. The negative $R^2$ indicates that, on the
+held-out dates, the model's total squared error was slightly higher than
+that of predicting the observed test-set mean for every wait. Although
+the model's inputs included an estimate of the number of people ahead,
+the log records neither when each student joined the
 queue nor when each was called, so both that estimate and the
 reconstructed wait are approximate. The relationship is therefore
 examined next on transactions for which both times were observed.
@@ -4418,8 +4246,10 @@ MAPE of 27.6 to 30.1\% and an $R^2$ of 0.78 to 0.81; on a quiet line it
 missed by 0.52 minutes, with a MAPE of 28.9\%. On the replayed lines the
 MAPE fell from 35.9\% at 60\% busy to 18.5\% at 95\% busy while the MAE
 rose from 0.79 to 2.17 minutes: longer lines bring longer waits and
-larger misses in minutes, but smaller ones in proportion, and $R^2$ rose
-from 0.69 to 0.97 as the waits came to vary more. Over all fifteen lines
+larger misses in minutes, but smaller ones in proportion. The
+corresponding $R^2$ values were 0.69 and 0.97; because each load condition has a
+different distribution of observed waits, these scores alone do not show
+that predictions improved at higher load. Over all fifteen lines
 the MAE was 1.36 minutes, the MAPE 26.8\%, and $R^2$ 0.967.
 
 The estimator was revised after the final defense, at the panel's
@@ -4504,25 +4334,27 @@ the system could not recognise them, and one ($5.0\%$) did not answer.
 \label{subsec:sop4-reliability}
 
 Under the shortened protocol, internal consistency is measured on the
-evaluation responses themselves (Table~\ref{tab:sop4-reliability}). The
-student and staff forms share six identically worded items: U1--U2 for
-usability, R1--R2 for reliability, and C1--C2 for clarity. All
-twenty-eight respondents answered them and are analysed as one group,
-students and staff together, on these six items; the other nine items in
-each form describe role-specific tasks and are not used for the
-coefficient. Because the questionnaire was not
+evaluation responses themselves (Table~\ref{tab:sop4-reliability}).
+Each student and staff form has five items per dimension, but only two
+per dimension are worded identically across the groups: U1--U2 for
+usability, R1--R2 for reliability, and C1--C2 for clarity. The 20
+students and 8 staff are pooled for these shared items, so each alpha
+uses two items and 28 responses. The other three role-specific items in
+each dimension are excluded from the pooled coefficients. Thus, the
+table describes the consistency of the shared items, not of either
+complete 15-item form. Because the questionnaire was not
 content-validated by expert raters, alpha is the only reported check on
 the instrument's measurement properties. Every common-item scale is
 above the $0.70$ threshold.
 
 \begin{table}[H]
 \centering
-\caption{Internal consistency of the user-evaluation questionnaire, all
-respondents as one group (Cronbach's alpha).}
+\caption{Pooled internal consistency of two shared items per dimension
+(20 students and 8 staff; Cronbach's alpha).}
 \label{tab:sop4-reliability}
 \begin{tabular}{lccc}
 \hline
-Shared-item scale & Items ($k$) & Complete responses ($n$) & $\alpha$ \\
+Shared-item scale & Shared items ($k$) & Responses ($n$) & $\alpha$ \\
 \hline
 System's usability (U1--U2) & $2$ & $28$ & $0.916$ \\
 System's reliability (R1--R2) & $2$ & $28$ & $0.896$ \\
@@ -4537,9 +4369,9 @@ its two items was calculated across the respondents. Each respondent's
 two ratings were then summed, and the sample variance of those sums was
 calculated. Substituting the item count $k$, the sum of item variances,
 and the variance of the sums into Equation~\ref{eq:cronbach_alpha}
-produces alpha. For usability, the sum of the item variances was
-$1.189153$ and the variance of the summed scores was $2.194444$, giving
-$\alpha=(2/1)(1-1.189153/2.194444)=0.916215$, reported as $0.916$; the
+produces alpha. For usability, the sum of the item variances was $1.19$
+and the variance of the summed scores was $2.19$, both rounded to two
+decimal places. Using the unrounded variances gave $\alpha=0.916$; the
 other dimensions were computed in the same way. These coefficients come
 from pooled responses, not from averaging separate student and staff
 coefficients.
@@ -4899,30 +4731,31 @@ that day may include the faces of watching students who had no account.
 
 \label{subsec:uat-reliability}
 
-Table~\ref{tab:uat-reliability} gives Cronbach's alpha computed on all
-79 students as one group, for each dimension. One student left R4-s
-blank, so the reliability dimension uses the 78 complete responses. For
-usability, the sum of the five item variances was $3.246673$ and the
-variance of the summed scores was $9.372282$, giving
-$\alpha=(5/4)(1-3.246673/9.372282)=0.816985$, reported as $0.817$; the
-other dimensions were computed in the same way. Every dimension is above
-$0.70$. Twenty-one students gave the same rating to all fifteen
-statements, which can raise the coefficients; they were kept, as they
-were submitted separately.
+Table~\ref{tab:uat-reliability} reports Cronbach's alpha separately for
+the three UAT constructs: usability, reliability, and clarity. Each
+construct has five items. The table does not report a combined alpha for
+all fifteen items. The usability and clarity results use 79 complete
+student responses; one student left a reliability item blank, leaving
+78 complete responses for that construct. For usability, the sum of the
+item variances was $3.25$ and the variance of the summed scores was
+$9.37$, both rounded to two decimal places. The alpha values were
+calculated from unrounded data. Twenty-one students selected the same
+rating for every questionnaire item, a response pattern that may affect
+the construct-level alpha estimates.
 
 \begin{table}[H]
 \centering
-\caption{Internal consistency of the UAT questionnaire, all respondents
-as one group (Cronbach's alpha).}
+\caption{Internal consistency of UAT constructs (five items each;
+Cronbach's alpha).}
 \label{tab:uat-reliability}
 \begin{tabular}{lccc}
-\hline
-Statements & Items ($k$) & Complete responses ($n$) & $\alpha$ \\
-\hline
+\toprule
+Construct & Items ($k$) & Complete responses ($n$) & $\alpha$ \\
+\midrule
 System's usability (U1-s--U5-s) & $5$ & $79$ & $0.817$ \\
 System's reliability (R1-s--R5-s) & $5$ & $78$ & $0.897$ \\
 System clarity (C1-s--C5-s) & $5$ & $79$ & $0.906$ \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
@@ -5215,13 +5048,14 @@ the wait within about one to one and a half minutes, with a MAPE under a
 third, because it uses the whole line as it stands: who is at each
 window, for how long, and how many wait. It is accurate when it knows
 which windows are serving and how long staff take to call. The wait is
-predicted by the line, not by the calendar: a learned predictor working
-from the date and time estimated the wait within about two and a half
-minutes on average but no better than the typical wait itself, as its
-negative $R^2$ shows, while estimates driven by the number of people
-ahead were more accurate on the observed transactions, and the
-analytical formula must be calibrated against observed waits before its
-estimates are shown to students. What the student sees matters as much
+predicted by the line, not by the calendar. The Gradient Boosting model
+trained on the historical log missed waits by about two and a half
+minutes on average and, under squared error, performed slightly worse
+than a constant prediction of the test-set mean, as its negative $R^2$
+shows. Estimates driven by the number of people ahead were more accurate
+on the observed transactions. The analytical formula must be calibrated
+against observed waits before its estimates are shown to students. What
+the student sees matters as much
 as the figure:
 an estimate that jumps, or reads 0:00 while the student still waits,
 confuses even when its average error is small, which is why the
