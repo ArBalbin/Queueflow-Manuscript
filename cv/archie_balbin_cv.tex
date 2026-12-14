@@ -1,0 +1,164 @@
+﻿\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+%==========================================================
+% SETTINGS  (the only part you need to edit)
+%==========================================================
+\newcommand{\cvfamily}{\fontfamily{ptm}\selectfont}   % Times New Roman look
+
+\newcommand{\cvfs}{12}        % body text size (pt)
+\newcommand{\cvnamefs}{20}    % name size (pt)
+\newcommand{\cvsectfs}{12}    % section title size (pt)
+
+\newlength{\cvphotosize}      % photo width and height
+\setlength{\cvphotosize}{1.5in}
+
+%==========================================================
+% STYLES (no need to edit below this line)
+%==========================================================
+\definecolor{cvnavy}{RGB}{11,61,122}
+
+% line spacing = font size + 2 pt (change the 2 to loosen or tighten)
+\newcommand{\cvls}{\the\numexpr\cvfs+2\relax}
+\newcommand{\cvnamels}{\the\numexpr\cvnamefs+2\relax}
+\newcommand{\cvsectls}{\the\numexpr\cvsectfs+2\relax}
+
+% spacing
+\newlength{\cvsectabove}  \setlength{\cvsectabove}{14pt}
+\newlength{\cvruleoffset} \setlength{\cvruleoffset}{2pt}
+\newlength{\cvsectbelow}  \setlength{\cvsectbelow}{5pt}
+\newlength{\cventrygap}   \setlength{\cventrygap}{4pt}
+\newlength{\cvheadergap}  \setlength{\cvheadergap}{2pt}
+\newlength{\cvnamegap}    \setlength{\cvnamegap}{5pt}
+\newlength{\cvcontactgap} \setlength{\cvcontactgap}{1pt}
+\newlength{\cvlisttop}    \setlength{\cvlisttop}{1pt}
+\newlength{\cvitemsep}    \setlength{\cvitemsep}{0pt}
+\newlength{\cvindent}     \setlength{\cvindent}{1.1em}
+\newcommand{\cvarraystretch}{1.1}
+
+% layout
+\newlength{\cvphotogap}       \setlength{\cvphotogap}{0.4cm}
+\newlength{\cvdatewidth}      \setlength{\cvdatewidth}{3.4cm}
+\newlength{\cvdatewidthshort} \setlength{\cvdatewidthshort}{1.5cm}
+\newcommand{\cvskillleft}{0.68}
+\newcommand{\cvskillright}{0.27}
+
+\newcommand{\cvgap}{\vspace{\cventrygap}}
+
+\newcommand{\cvsect}[1]{%
+  \par\nointerlineskip\vspace{\cvsectabove}%
+  \noindent{\fontsize{\cvsectfs}{\cvsectls}\selectfont\bfseries\color{cvnavy}\MakeUppercase{#1}}\par
+  \nointerlineskip\vspace{\cvruleoffset}%
+  \noindent{\color{cvnavy}\rule{\textwidth}{0.6pt}}\par
+  \nointerlineskip\vspace{\cvsectbelow}} %vps
+
+\newcommand{\cventry}[2]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}X>{\bfseries\raggedleft\arraybackslash}p{\cvdatewidth}@{}}
+    #1 & \mbox{#2}
+  \end{tabularx}\par}
+
+\newcommand{\cventrylong}[2]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}X>{\bfseries\raggedleft\arraybackslash}p{\cvdatewidthshort}@{}}
+    #1 & \mbox{#2}
+  \end{tabularx}\par}
+
+\newcommand{\cvcert}[3]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}X>{\bfseries}r@{}}
+    \textbf{#1} \textbf{\textbar} #2 & \mbox{#3}
+  \end{tabularx}\par}
+
+\newcommand{\cvline}[1]{\noindent #1\par}
+
+\newenvironment{cvitems}
+  {\begin{itemize}[leftmargin=\cvindent,itemsep=\cvitemsep,topsep=\cvlisttop,parsep=0pt,partopsep=0pt]}
+  {\end{itemize}}
+
+\newenvironment{cvpage}
+  {\begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+   \renewcommand{\baselinestretch}{1}%
+   \renewcommand{\arraystretch}{\cvarraystretch}%
+   \cvfamily\fontsize{\cvfs}{\cvls}\selectfont}
+  {\endgroup}
+% VPS
+\newcommand{\cvphoto}[1]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=\cvphotosize,height=\cvphotosize,keepaspectratio]{#1}}%
+    {\setlength{\fboxsep}{0pt}%
+     \fbox{\parbox[c][\cvphotosize][c]{\cvphotosize}{\centering Add photo}}}}
+
+\newcommand{\cvheader}[5]{%
+  \noindent
+  \begin{minipage}[c]{\cvphotosize}\cvphoto{#1}\end{minipage}%
+  \hfill
+  \begin{minipage}[c]{\dimexpr\textwidth-\cvphotosize-\cvphotogap\relax}
+    {\fontsize{\cvnamefs}{\cvnamels}\selectfont\bfseries\color{cvnavy} #2}\par\vspace{\cvnamegap}
+    \begin{tabular}{@{}l@{\hspace{8pt}}l@{}}
+      Phone:   & #3 \\[\cvcontactgap]
+      Email:   & #4 \\[\cvcontactgap]
+      Address: & #5
+    \end{tabular}
+  \end{minipage}\par
+  \nointerlineskip\vspace{\cvheadergap}}
+
+
+
+\pagestyle{empty}
+\begin{document}
+\begin{cvpage}
+
+\cvheader{preview_archie_photo-000.jpg}{Archie D. Balbin}
+  {+63 985 477 8736}{archiebalbin240@gmail.com}
+  {Naga City, Camarines Sur, Philippines}
+
+\cvsect{Summary}
+\cvline{Fourth-year Computer Science student who builds computer-vision, web, and mobile systems for real users, from camera-based person detection and face recognition to REST APIs, a mobile app, and cloud deployment. Practices AI-assisted programming and reviews, tests, and debugs what ships.}
+
+\cvsect{Education}
+\cventry{Bachelor of Science in Computer Science}{2023--2027}
+\cvline{Naga College Foundation, Inc.}
+\cvline{Focus: computer vision, machine learning, API design, mobile and web development, and databases.}
+\cvgap
+\cventry{Senior High School}{2022}
+\cvline{Cararayan National High School; TVL--Computer Systems Servicing.}
+
+\cvsect{Skills}
+\noindent
+\begin{minipage}[t]{\cvskillleft\textwidth}
+  {\bfseries Technical Skills}
+  \begin{cvitems}
+    \item Languages: Python, Dart, TypeScript, JavaScript, SQL.
+    \item Computer vision and ML: YOLOv8, ByteTrack, OpenCV, InsightFace (ArcFace), ONNX Runtime, NumPy.
+    \item Backend and APIs: FastAPI, REST APIs, JWT, Google Sign-In.
+    \item Frontend and mobile: Flutter, React, Vite, Tailwind CSS, Chart.js.
+  \end{cvitems}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{\cvskillright\textwidth}
+  {\bfseries Other Tools}
+  \begin{cvitems}
+    \item MySQL, Redis, Supabase Storage.
+    \item Docker, Render, Vercel.
+    \item Git, GitHub, VS Code, Locust, \LaTeX, Claude Code.
+  \end{cvitems}
+\end{minipage}
+
+\cvsect{Research and Thesis Project}
+\cvline{\textbf{QueuEx: A Computer Vision-Based Smart Queue Management and\\Predictive Service Delivery System}}
+\begin{cvitems}
+  \item Designed and built a smart queue system for the NCF cashiering office. A camera recognizes registered students and issues a queue number when they request one from their phone.
+  \item Developed a wait-time prediction that updates as the line moves and shows students when their turn is expected.
+  \item Built the student mobile app, cashier staff web dashboard, and connecting backend; deployed the system online.
+  \item Protected student data through consent, account deletion, and a data retention policy aligned with the Data Privacy Act of 2012.
+  \item Used AI-assisted programming while reviewing, testing, and debugging generated code before release.
+\end{cvitems}
+
+\cvsect{Certifications}
+\cvcert{Computer Systems Servicing NC II}{TESDA}{2022}
+
+\end{cvpage}
+\end{document}
+

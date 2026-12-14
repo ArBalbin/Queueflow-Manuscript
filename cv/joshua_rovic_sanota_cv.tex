@@ -1,0 +1,174 @@
+﻿\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=0.55in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+%==========================================================
+% SETTINGS  (the only part you need to edit)
+%==========================================================
+\newcommand{\cvfamily}{\fontfamily{ptm}\selectfont}   % Times New Roman look
+
+\newcommand{\cvfs}{12}        % body text size (pt)
+\newcommand{\cvnamefs}{20}    % name size (pt)
+\newcommand{\cvsectfs}{12}    % section title size (pt)
+
+\newlength{\cvphotosize}      % photo width and height
+\setlength{\cvphotosize}{1.5in}
+
+%==========================================================
+% STYLES (no need to edit below this line)
+%==========================================================
+\definecolor{cvnavy}{RGB}{11,61,122}
+
+% line spacing = font size + 2 pt (change the 2 to loosen or tighten)
+\newcommand{\cvls}{\the\numexpr\cvfs+2\relax}
+\newcommand{\cvnamels}{\the\numexpr\cvnamefs+2\relax}
+\newcommand{\cvsectls}{\the\numexpr\cvsectfs+2\relax}
+
+% spacing
+\newlength{\cvsectabove}  \setlength{\cvsectabove}{14pt}
+\newlength{\cvruleoffset} \setlength{\cvruleoffset}{2pt}
+\newlength{\cvsectbelow}  \setlength{\cvsectbelow}{5pt}
+\newlength{\cventrygap}   \setlength{\cventrygap}{4pt}
+\newlength{\cvheadergap}  \setlength{\cvheadergap}{2pt}
+\newlength{\cvnamegap}    \setlength{\cvnamegap}{5pt}
+\newlength{\cvcontactgap} \setlength{\cvcontactgap}{1pt}
+\newlength{\cvlisttop}    \setlength{\cvlisttop}{1pt}
+\newlength{\cvitemsep}    \setlength{\cvitemsep}{0pt}
+\newlength{\cvindent}     \setlength{\cvindent}{1.1em}
+\newcommand{\cvarraystretch}{1.1}
+
+% layout
+\newlength{\cvphotogap}       \setlength{\cvphotogap}{0.4cm}
+\newlength{\cvdatewidth}      \setlength{\cvdatewidth}{3.4cm}
+\newlength{\cvdatewidthshort} \setlength{\cvdatewidthshort}{1.5cm}
+\newcommand{\cvskillleft}{0.68}
+\newcommand{\cvskillright}{0.27}
+
+\newcommand{\cvgap}{\vspace{\cventrygap}}
+
+\newcommand{\cvsect}[1]{%
+  \par\nointerlineskip\vspace{\cvsectabove}%
+  \noindent{\fontsize{\cvsectfs}{\cvsectls}\selectfont\bfseries\color{cvnavy}\MakeUppercase{#1}}\par
+  \nointerlineskip\vspace{\cvruleoffset}%
+  \noindent{\color{cvnavy}\rule{\textwidth}{0.6pt}}\par
+  \nointerlineskip\vspace{\cvsectbelow}} %vps
+
+\newcommand{\cventry}[2]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}X>{\bfseries\raggedleft\arraybackslash}p{\cvdatewidth}@{}}
+    #1 & \mbox{#2}
+  \end{tabularx}\par}
+
+\newcommand{\cventrylong}[2]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}X>{\bfseries\raggedleft\arraybackslash}p{\cvdatewidthshort}@{}}
+    #1 & \mbox{#2}
+  \end{tabularx}\par}
+
+\newcommand{\cvcert}[3]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}X>{\bfseries}r@{}}
+    \textbf{#1} \textbf{\textbar} #2 & \mbox{#3}
+  \end{tabularx}\par}
+
+\newcommand{\cvline}[1]{\noindent #1\par}
+
+\newenvironment{cvitems}
+  {\begin{itemize}[leftmargin=\cvindent,itemsep=\cvitemsep,topsep=\cvlisttop,parsep=0pt,partopsep=0pt]}
+  {\end{itemize}}
+
+\newenvironment{cvpage}
+  {\begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+   \renewcommand{\baselinestretch}{1}%
+   \renewcommand{\arraystretch}{\cvarraystretch}%
+   \cvfamily\fontsize{\cvfs}{\cvls}\selectfont}
+  {\endgroup}
+% VPS
+\newcommand{\cvphoto}[1]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=\cvphotosize,height=\cvphotosize,keepaspectratio]{#1}}%
+    {\setlength{\fboxsep}{0pt}%
+     \fbox{\parbox[c][\cvphotosize][c]{\cvphotosize}{\centering Add photo}}}}
+
+\newcommand{\cvheader}[5]{%
+  \noindent
+  \begin{minipage}[c]{\cvphotosize}
+    \cvphoto{#1}\par\vspace{2pt}
+    {\centering\fontsize{7}{8}\selectfont
+      \leavevmode\pdfstartlink attr{/Border [0 0 0]} user{/Subtype /Link /A << /S /URI /URI (https://github.com/oshiiffs) >>}%
+      \textcolor{cvnavy}{github.com/oshiiffs}\pdfendlink\par}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{\dimexpr\textwidth-\cvphotosize-\cvphotogap\relax}
+    {\fontsize{\cvnamefs}{\cvnamels}\selectfont\bfseries\color{cvnavy} #2}\par\vspace{\cvnamegap}
+    \begin{tabular}{@{}l@{\hspace{8pt}}l@{}}
+      Phone:   & #3 \\[\cvcontactgap]
+      Email:   & #4 \\[\cvcontactgap]
+      Address: & #5
+    \end{tabular}
+  \end{minipage}\par
+  \nointerlineskip\vspace{\cvheadergap}}
+
+
+
+\setlength{\cvphotosize}{1.2in}
+\setlength{\cvsectabove}{8pt}
+\setlength{\cvsectbelow}{3pt}
+\setlength{\cventrygap}{2pt}
+\pagestyle{empty}
+\begin{document}
+\begin{cvpage}
+
+\cvheader{joshua_rovic_sanota_photo.png}{Joshua Rovic P. Sanota}
+  {09924401086}{jrsanota@gbox.ncf.edu.ph}
+  {Calabanga, Camarines Sur}
+\cvsect{Summary}
+\cvline{4th year Bachelor of Science in Computer Science student at Naga College Foundation, Inc., with a foundation in IoT programming, embedded systems, and software development. Experienced in developing IoT-based systems using microcontrollers such as ESP32 and Raspberry Pi, integrating sensors, APIs, databases, and cloud platforms. Familiar with full-stack development, software design, debugging, database management, and modern programming languages and frameworks. Possesses problem-solving and technical skills, with a passion for building practical, reliable, and innovative technology solutions. Seeking an internship or entry-level opportunity to apply and further develop skills in software engineering, IoT, and embedded systems.}
+
+\cvsect{Education}
+\cvline{\textbf{Naga College Foundation, Inc.} \hfill Naga City, Camarines Sur}
+\cvline{Bachelor of Science in Computer Science \hfill Expected June 2027}
+
+\cvsect{Technical Skills}
+\cvline{\textbf{Languages:} JavaScript, Java, TypeScript, Python, C ,C++}
+\cvline{\textbf{Frameworks \& Libraries:} ReactJS, React Native, Flutter, Node.js, NestJS}
+\cvline{\textbf{Databases:} MySQL, PostgreSQL, Django, Oracle, Supabase}
+\cvline{\textbf{Other:} LucidChart, Cirkit Designer, tinkercad, Git, GitHub}
+
+\cvsect{Freelance Experience}
+\cvline{\textbf{MasterBaker --- Gamified Baking Learning App} \hfill Apr--May 2026}
+\cvline{\textbf{Role:} Freelance Developer / UI/UX Designer / System Analyst}
+\begin{cvitems}
+  \item Developed React Native interfaces for interactive baking lessons and gamified learning workflows.
+  \item Contributed to UI/UX design, and system analysis
+\end{cvitems}
+
+\cvsect{Technical Project}
+\cvline{\textbf{CoopGuard --- IoT Poultry Monitoring System}}
+\cvline{\textbf{Role:} Co-founder/ IoT Specialist/ System Analyst}
+\begin{cvitems}
+  \item Contributed to system analysis
+  \item Created the Schematic Diagrams of all Hardware Components
+\end{cvitems}
+\cvgap
+\cvline{\textbf{QueuEx: A Computer Vision-Based Smart Queue Management and Predictive Service Delivery System}}
+\cvline{\textbf{Role:} ML Specialist/ System Analyst}
+\begin{cvitems}
+  \item Contributed to the System analysis
+  \item Contributed on developing a wait-time prediction that shows each student how long they will wait and when their turn will come, and updates as the line moves.
+\end{cvitems}
+
+\cvsect{Achievements and Recognitions}
+\begin{cvitems}
+  \item Climate Change Track \textbullet\ 1st Mayoral Hackathon --- Finalist
+  \item Philippine Statistics Authority IdeaCtrl --- Winner
+  \item Philippine Startup Challenge --- Top 10,
+  \item Regional Young Farmers Challenge --- Municipal Winner (CoopGuard)
+  \item Geo AI Hackathon (Thailand) --- Semifinalist
+  \item TEKNOFEST (Turkey) --- Semifinalist
+  \item Arduino Day Philippines --- Finalist
+\end{cvitems}
+
+\end{cvpage}
+\end{document}
+
